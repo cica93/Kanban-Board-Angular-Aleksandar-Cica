@@ -30,9 +30,9 @@ import {
   SUBMIT_FORM_TOKEN_LOAD,
   ModalComponent,
   CollectionsComponent,
+  ScrollTopComponent,
 } from 'cica-ui';
 import { SearchInputComponent } from '@components/shared/search-input/search-input.component';
-import { ScrollTopComponent } from '@components/shared/scroll-top/scroll-top.component';
 
 import { injectInfiniteQuery, injectMutation } from '@tanstack/angular-query-experimental';
 import { QueryClient } from '@tanstack/angular-query-experimental';

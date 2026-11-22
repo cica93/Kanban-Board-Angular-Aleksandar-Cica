@@ -101,7 +101,6 @@ export class LoginComponent {
     email: '',
     password: '',
   });
-
   email = signal('');
   hidePassword = signal(true);
 

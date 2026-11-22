@@ -1,0 +1,96 @@
+@use './../../variables' as vars;
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+.carousel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  width: 100%;
+  gap:  vars.$space-s;
+}
+
+.carousel-viewport {
+  width: 100%;
+  overflow: hidden;
+}
+
+.carousel-track {
+  display: flex;
+  transition: transform 0.5s ease-in-out;
+  will-change: transform;
+}
+
+
+
+.carousel-item {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  border-radius:  vars.$space-s;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+
+    &:hover {
+      transform: scale(1.05);
+    }
+  }
+}
+
+.navigation {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: white;
+  cursor: pointer;
+
+  &.previous {
+    left: 12px;
+  }
+
+  &.next {
+    right: 12px;
+  }
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.85);
+  }
+}
+
+.indicators {
+  display: flex;
+  justify-content: center;
+  gap: vars.$space-xs;
+  margin-top: vars.$space-m;
+}
+
+.indicator {
+  width: vars.$space-s;
+  height: vars.$space-s;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #ccc;
+  cursor: pointer;
+
+  &.active {
+    background: #333;
+    transform: scale(1.3);
+  }
+}

@@ -1,8 +1,17 @@
 import { Component, input, signal } from '@angular/core';
 
 @Component({
-  selector: 'app-scroll-top',
-  templateUrl: './scroll-top.component.html',
+  selector: 'cica-scroll-top',
+  template: `@if (visible()) {
+    <button
+      type="button"
+      class="scroll-top"
+      aria-label="Scroll to top"
+      (click)="scrollToTop()"
+    >
+      ↑
+    </button>
+  }`,
   styleUrl: './scroll-top.component.scss',
 
   host: {

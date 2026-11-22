@@ -16,6 +16,8 @@ export * from './lib/badge/badge.component';
 export * from './lib/avatar/avatar/avatar.component';
 export * from './lib/avatar/avatar-group/avatar-group.component';
 export * from './lib/form-field-wrapper/form-field-wrapper.component';
+export * from './lib/carousel/carousel.component';
+export * from './lib/scroll-top/scroll-top.component';
 
 export * from './lib/accordion/accordion-item/accordion-item.component';
 export * from './lib/accordion/accordion-title/accordion-title.component';
