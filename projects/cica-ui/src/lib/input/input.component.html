@@ -4,6 +4,8 @@
         @if(inputType() === 'textarea'){
         <textarea 
           #textareaElement
+          [minLength]="minLength() ?? 0"
+          [maxLength]="maxLength() ?? config.input.maxTextAreaLength"
           [class.invalid]="invalid() && touched()"
           (focus)="inputFocus.emit($event)"
           (blur)="inputBlur.emit($event)"
@@ -18,17 +20,17 @@
         } @else {
         <input
           #inputElement
-          [minLength]="minLength()"
-          [maxLength]="maxLength()"
+          [minLength]="minLength() ?? 0"
+          [maxLength]="maxLength() ?? config.input.maxLenght"
           [class.invalid]="invalid() && touched()"
           [type]="inputType()"
           (cicaDebounceInput)="debounceInputChange.emit($event)"
-          [debounceTime]="debounceTime() ?? 300"
+          [debounceTime]="debounceTime() ?? config.input.debounceTime"
           [readOnly]="readonly()"
           [value]="value()"
-          [min]="minValue()"
+          [min]="minValue() ?? config.input.minNumberValue"
           [disabled]="disabled()"
-          [max]="maxValue()"
+          [max]="maxValue() ?? config.input.maxNumberValue"
           [checked]="!!value()"
           (click)="inputClick.emit($event)"
           (keydown)="$event.stopPropagation(); keydown.emit($event)"

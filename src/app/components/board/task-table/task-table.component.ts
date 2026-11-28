@@ -195,8 +195,10 @@ export class TaskTableComponent {
           const component = service.openDeleteModal({
             modalOptions: {} as ModalOptions,
           });
-          component.instance.ok.subscribe(() => {
-            service.close(component);
+          component.instance.action.subscribe((modalAction) => {
+            if (modalAction === 'OK') {
+              //delete
+            }
           });
         },
       },

@@ -47,3 +47,5 @@ export * from './lib/service/toast.service';
 export * from './lib/types/form-config';
 export * from './lib/types/validator-config';
 
+export * from './lib/types/config.ts/cica-library-config';
+export * from './lib/types/config.ts/cica-library-provider';

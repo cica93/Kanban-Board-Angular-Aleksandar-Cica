@@ -3,6 +3,7 @@ import {
   effect,
   ElementRef,
   forwardRef,
+  inject,
   input,
   model,
   output,
@@ -14,6 +15,7 @@ import { ClearButtonComponent } from '../clear-button/clear-button.component';
 import { DebounceInputDirective } from '../directives/debounce-input.directive';
 import { InputType } from '../types/form-config';
 import { FOCUS_INJECTOR, Focusable } from '../types/focusable';
+import { CICA_LIBRARY_CONFIG } from '../../public-api';
 
 @Component({
   imports: [ClearButtonComponent, DebounceInputDirective],
@@ -32,7 +34,7 @@ export class InputComponent
   invalid = input<boolean>(false);
   touched = input<boolean>(false);
   readonly = input<boolean>(false);
-  maxlength = input(100);
+  maxlength = input<number | undefined>();
   clearable = input<boolean>(false);
   showTogglePassword = input<boolean>(true);
   inputType = input<InputType>('text');
@@ -44,14 +46,16 @@ export class InputComponent
   inputInput = output<InputEvent>();
   debounceInputChange = output<string>();
   debounceTime = input<number | undefined>(undefined);
-  minLength = input<number | undefined>();
+  minLength = input<number>();
   maxLength = input<number | undefined>();
   private initFocus = signal<boolean>(false);
   errors = input<readonly ValidationError.WithOptionalFieldTree[]>([]);
-  minValue = input(0);
-  maxValue = input(9999999999);
+  minValue = input<number | undefined>(undefined);
+  maxValue = input<number | undefined>(undefined);
   inputElement = viewChild<ElementRef<HTMLInputElement>>('inputElement');
   textareaElement = viewChild<ElementRef<HTMLTextAreaElement>>('textareaElement');
+
+  readonly config = inject(CICA_LIBRARY_CONFIG);
 
   constructor() {
     effect(() => {

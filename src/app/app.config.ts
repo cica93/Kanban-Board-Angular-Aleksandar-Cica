@@ -25,6 +25,7 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { GlobalErrorHandler } from '@service/error.handler.service';
 import { provideTanStackQuery, QueryClient } from '@tanstack/angular-query-experimental';
 import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
+import { provideCicaLibrary } from 'cica-ui';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -50,6 +51,22 @@ export const appConfig: ApplicationConfig = {
         },
       }),
     ),
+    provideCicaLibrary({
+      modal: {
+        backdrop: false,
+        cancelLabel: 'Close',
+        okLabel: 'Confirm',
+        defalutWidth: '450px',
+      },
+      input: {
+        showClearButton: false,
+        debounceTime: 300,
+        maxLenght: 50,
+        maxTextAreaLength: 100,
+        minNumberValue: 0,
+        maxNumberValue: 999999999,
+      },
+    }),
     provideSignalFormsConfig({
       classes: {
         'invalid-input': ({ state }) => state().invalid() && state().touched(),

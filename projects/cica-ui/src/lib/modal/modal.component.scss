@@ -1,24 +1,74 @@
 @use '../../colors' as colors;
 @use '../../variables' as vars;
 
-
 .modal-overlay {
   position: fixed;
-  inset: 0;
   z-index: 20001;
   display: flex;
   align-items: center;
- 
 
-  background: rgba(0, 0, 0, 0.45);
+  // Default: centered horizontally and vertically
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  animation: modal-enter 250ms ease-out;
+
+  // Full-height modal
+  &:has(.full-h) {
+    top: 0;
+    bottom: 0;
+    height: 100%;
+    transform: translateX(-50%);
+  }
+
+  // Left position
   &.modal-position-left {
-    justify-content: flex-start;
+    left: 0;
+    right: auto;
+    top: 50%;
+    transform: translateY(-50%);
   }
+
+  // Right position
   &.modal-position-right {
-    justify-content: flex-end;
+    left: auto;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
   }
-  &.modal-position-center {
-     justify-content: center;
+}
+
+// Full-screen backdrop
+.backdrop.modal-overlay {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+  background: rgba(0, 0, 0, 0.45);
+  animation: backdrop-enter 200ms ease-out;
+}
+
+@keyframes modal-enter {
+  from {
+    opacity: 0;
+    scale: 0.95;
+    translate: 0 12px;
+  }
+
+  to {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes backdrop-enter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
   }
 }
 
@@ -26,8 +76,6 @@
   display: flex;
   flex-direction: column;
   gap: vars.$space-m;
-  width: 100%;
-  max-width: 420px;
   padding: vars.$space-l;
   background: #fff;
   border-radius: vars.$space-s;
@@ -115,12 +163,12 @@
   background: var(--danger-color-hover, colors.$danger-color-hover);
 }
 
-.btn-confirm {
+.btn-ok {
   color: var(--light, colors.$light-color);
   background: var(--sidebar-primary, colors.$primary-color);
 }
 
-.btn-confirm:hover {
+.btn-ok:hover {
   background: var(--sidebar-primary, colors.$primary-color-hover);
 }
 

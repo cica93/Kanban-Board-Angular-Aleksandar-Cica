@@ -148,18 +148,20 @@ export class BoardComponent {
         content: 'Are you sure delete task?',
       },
     });
-    component.instance.ok.subscribe(() => {
-      this.deleteTaskMutation.mutate(task, {
-        onSuccess: async () => {
-          this.modalService.close(component);
-          (await this.messageService()).successEvent.next({
-            summary: 'Success',
-            detail: `Task with id: ${task.id} is deleted`,
-          });
-        },
-      });
-      this.resetTaskFilters();
-      this.modalService.close(component);
+    component.instance.action.subscribe((modalAction) => {
+      if (modalAction === 'OK') {
+        this.deleteTaskMutation.mutate(task, {
+          onSuccess: async () => {
+            this.modalService.close(component);
+            (await this.messageService()).successEvent.next({
+              summary: 'Success',
+              detail: `Task with id: ${task.id} is deleted`,
+            });
+          },
+        });
+        this.resetTaskFilters();
+        this.modalService.close(component);
+      }
     });
   }
 

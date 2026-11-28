@@ -13,7 +13,6 @@ import { ModalComponent } from '../modal/modal.component';
 import { ModalService } from '../service/modal.service';
 import { FormConfiguration } from '../types/form-config';
 
-
 @Directive({
   selector: '[cicaModal]',
   host: {
@@ -60,11 +59,12 @@ export class ModalDirective<FORM extends object, INIT extends FORM = FORM> {
           headerText: this.headerText(),
         },
       });
-      componentRef.instance.cancel.subscribe(() => {
-        this.modalService.close(componentRef);
-      });
-      componentRef.instance.ok.subscribe(() => {
-        submitFormRef.instance.sumbitForm();
+      componentRef.instance.action.subscribe((modalAction) => {
+        if (modalAction === 'OK') {
+          submitFormRef.instance.sumbitForm();
+        } else {
+          this.modalService.close(componentRef);
+        }
       });
       submitFormRef.instance.onSubmitForm.subscribe((formValue) => {
         this.onSubmitForm.emit({ initValue: this.initValue()!, formValue, componentRef });
@@ -79,12 +79,13 @@ export class ModalDirective<FORM extends object, INIT extends FORM = FORM> {
         },
       });
 
-      modalRef.instance.cancel.subscribe(() => {
-        this.modalService.close(modalRef);
-      });
-      modalRef.instance.ok.subscribe(() => {
-        this.modalService.close(modalRef);
-        this.onConfirm.emit({ componentRef: modalRef, appRef: this.appRef });
+      modalRef.instance.action.subscribe((modalAction) => {
+        if (modalAction === 'OK') {
+          this.modalService.close(modalRef);
+          this.onConfirm.emit({ componentRef: modalRef, appRef: this.appRef });
+        } else {
+          this.modalService.close(modalRef);
+        }
       });
     }
   }

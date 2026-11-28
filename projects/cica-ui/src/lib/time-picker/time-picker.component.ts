@@ -61,8 +61,10 @@ export class TimePickerComponent implements FormValueControl<string | null>, Foc
     this.value.update((v) => (v?.split(':')[0] ?? '00') + ':' + minute);
   }
 
-  valueChange(text: string): void {
-
+  valueChange(text: string | number | boolean | null): void {
+    if (typeof text !== 'string') {
+      return;
+    }
     if (this.isValidTime(text)) {
       this.setValue(text);
     } else {
@@ -72,9 +74,7 @@ export class TimePickerComponent implements FormValueControl<string | null>, Foc
 
   clear(event: Event): void {
     event.stopPropagation();
-
     if (this.disabled() || this.readonly()) return;
-
     this.value.set(null);
   }
 
@@ -85,7 +85,6 @@ export class TimePickerComponent implements FormValueControl<string | null>, Foc
 
   private setInternalValue(time: string): void {
     const [hour, minute] = time.split(':');
-
     this.value.set((hour ?? '00') + ':' + (minute ?? '00'));
   }
 

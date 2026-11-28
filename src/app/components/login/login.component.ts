@@ -2,7 +2,7 @@ import { Component, Injector, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { JwtUtils } from '@service/jwt.service';
 import { User } from '@service/user.service';
-import { DynamicFormComponent, InputConfiguration, TimePickreConfiguration } from 'cica-ui';
+import { DynamicFormComponent, InputConfiguration } from 'cica-ui';
 import { LoginForm, passwordErrorMessage } from './log.types';
 import { LoginService } from '@service/login.service';
 import { Router } from '@angular/router';
@@ -15,10 +15,9 @@ import { SecurityService } from '@service/security.service';
   styleUrl: './login.component.scss',
 })
 export class LoginComponent {
-  protected model = signal<Pick<User, 'email' | 'password'> & { date: string }>({
+  protected model = signal<Pick<User, 'email' | 'password'>>({
     email: '',
     password: '',
-    date: '',
   });
 
   email: InputConfiguration<LoginForm> = {
@@ -30,10 +29,6 @@ export class LoginComponent {
       { type: 'required', message: 'Email is required' },
       { type: 'email', message: 'Email pattern' },
     ],
-  };
-
-  date: TimePickreConfiguration<LoginComponent> = {
-    type: 'time',
   };
 
   password: InputConfiguration<LoginForm> = {
@@ -58,7 +53,6 @@ export class LoginComponent {
   };
 
   formConfig = {
-    date: this.date,
     email: this.email,
     password: this.password,
   };

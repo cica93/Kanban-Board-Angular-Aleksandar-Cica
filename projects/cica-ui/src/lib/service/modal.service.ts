@@ -23,6 +23,7 @@ export type ModalPosition = 'left' | 'center' | 'right';
 export interface ModalOptions {
   cancelLabel?: string;
   confirmLabel?: string;
+  width?: string;
   headerText?: string;
   fullHeight?: boolean;
   modalPosition?: ModalPosition;
@@ -76,17 +77,17 @@ export class ModalService {
       environmentInjector: config.environmentInjector ?? this.environmentInjector,
       elementInjector: config.injector ?? this.injector,
       bindings: [
-        inputBinding('cancelLabel', () => config.modalOptions?.cancelLabel),
-        inputBinding('confirmLabel', () => config.modalOptions?.confirmLabel),
-        inputBinding('headerText', () => config.modalOptions?.headerText),
-        inputBinding('fullHeight', () => true),
-        inputBinding('modalPosition', () => 'right'),
-        inputBinding('showWarningIcon', () => false),
-        outputBinding('cancel', () => {
-          this.close(componentRef);
-        }),
-        outputBinding('ok', () => {
-          submitFormRef.instance.sumbitForm();
+        inputBinding('cancelLabel', signal(config.modalOptions.cancelLabel)),
+        inputBinding('confirmLabel', signal(config.modalOptions.confirmLabel)),
+        inputBinding('headerText', signal(config.modalOptions.headerText)),
+        inputBinding('fullHeight', signal(true)),
+        inputBinding('width', signal(config.modalOptions.width)),
+        inputBinding('modalPosition', signal('right')),
+        inputBinding('showWarningIcon', signal(false)),
+        outputBinding('action', (modalAction) => {
+          if (modalAction !== 'OK') {
+            this.close(componentRef);
+          }
         }),
       ],
       projectableNodes: [[submitFormRef.location.nativeElement as Node]],
@@ -126,17 +127,20 @@ export class ModalService {
       environmentInjector: config.environmentInjector ?? this.environmentInjector,
       elementInjector: config.injector ?? this.injector,
       bindings: [
-        inputBinding('cancelLabel', () => config.modalOptions?.cancelLabel),
-        inputBinding('confirmLabel', () => config.modalOptions?.confirmLabel),
-        inputBinding('headerText', () => config.modalOptions?.headerText),
-        inputBinding('fullHeight', () => config.modalOptions?.fullHeight),
-        inputBinding('modalPosition', () => 'center'),
-        inputBinding('showWarningIcon', () => true),
+        inputBinding('cancelLabel', signal(config.modalOptions.cancelLabel)),
+        inputBinding('confirmLabel', signal(config.modalOptions.confirmLabel)),
+        inputBinding('headerText', signal(config.modalOptions.headerText)),
+        inputBinding('fullHeight', signal(config.modalOptions.fullHeight)),
+        inputBinding('width', signal(config.modalOptions.width)),
+        inputBinding('modalPosition', signal('center')),
+        inputBinding('showWarningIcon', signal(true)),
       ],
       projectableNodes: [contentNodes],
     });
-    componentRef.instance.cancel.subscribe(() => {
-      this.close(componentRef);
+    componentRef.instance.action.subscribe((modalAction) => {
+      if (modalAction !== 'OK') {
+        this.close(componentRef);
+      }
     });
     this.openModalSubject.next(componentRef);
     this.attachView(componentRef, contentView);
