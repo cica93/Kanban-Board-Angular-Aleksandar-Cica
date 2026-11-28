@@ -5,8 +5,7 @@ import { SecurityService } from '@service/security.service';
 import { TaskService } from '@service/task.service';
 import { TaskGraphQlService } from '@service/task.graphql.service';
 import { AbstractTaskService } from '@service/abstract.task.service';
-import { sidebarGuard } from './guards/sidebar.guard';
-import { SUBMIT_FORM_TOKEN_LOAD } from 'cica-ui';
+import { modalGuard } from './guards/sidebar.guard';
 
 const loginGuard = () => {
   const security = inject(SecurityService);
@@ -41,31 +40,16 @@ export const routes: Routes = [
   {
     path: 'rest',
     title: 'Rest',
-    canDeactivate: [sidebarGuard],
+    canDeactivate: [modalGuard],
     loadComponent: () => import('@components/board/board.component').then((c) => c.BoardComponent),
-    providers: [
-      { provide: AbstractTaskService, useExisting: TaskService },
-      {
-        provide: SUBMIT_FORM_TOKEN_LOAD,
-        useValue: () =>
-          import('@components/board/task-card/task-form/task-form.component').then(
-            (a) => a.TaskFormComponent,
-          ),
-      },
-    ],
+    providers: [{ provide: AbstractTaskService, useExisting: TaskService }],
   },
   {
     path: 'users',
     title: 'Users',
+    canDeactivate: [modalGuard],
     loadComponent: () => import('@components/users/users.component').then((m) => m.UsersComponent),
     canActivate: [loginGuard],
-    providers: [
-      {
-        provide: SUBMIT_FORM_TOKEN_LOAD,
-        useValue: () =>
-          import('@components/user-form/user-form.component').then((a) => a.UserFormComponent),
-      },
-    ],
   },
   {
     path: 'table',
@@ -85,18 +69,9 @@ export const routes: Routes = [
   {
     path: 'graphql',
     title: 'Graphql',
-    canDeactivate: [sidebarGuard],
+    canDeactivate: [modalGuard],
     loadComponent: () => import('@components/board/board.component').then((c) => c.BoardComponent),
-    providers: [
-      { provide: AbstractTaskService, useExisting: TaskGraphQlService },
-      {
-        provide: SUBMIT_FORM_TOKEN_LOAD,
-        useValue: () =>
-          import('@components/board/task-card/task-form/task-form.component').then(
-            (a) => a.TaskFormComponent,
-          ),
-      },
-    ],
+    providers: [{ provide: AbstractTaskService, useExisting: TaskGraphQlService }],
     canActivate: [loginGuard],
   },
   {

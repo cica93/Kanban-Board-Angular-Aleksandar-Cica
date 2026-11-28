@@ -1,4 +1,4 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, effect, input, output, signal } from '@angular/core';
 
 @Component({
   selector: 'cica-accordion-item',
@@ -7,8 +7,6 @@ import { Component, input, output, signal } from '@angular/core';
       class="accordion-item"
       [class.disabeld-item]="disabled()"
       [class.expanded]="expanded()"
-      [class.first-child]="firstChild()"
-      [class.last-child]="lastChild()"
     >
       <button
         type="button"
@@ -52,8 +50,15 @@ import { Component, input, output, signal } from '@angular/core';
 export class AccordionItemComponent {
   expanded = signal(false);
   disabled = input(false);
-  firstChild = signal<boolean>(false);
-  lastChild = signal<boolean>(false);
+  onAccordionOpen = output<void>();
 
   toggle = output<void>();
+
+  constructor() {
+    effect(() => {
+      if (this.expanded()) {
+        this.onAccordionOpen.emit();
+      }
+    });
+  }
 }

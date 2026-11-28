@@ -1,0 +1,139 @@
+<ng-select
+  [items]="(data$ | async) ?? items()"
+  [compareWith]="compareWith()"
+  [minTermLength]="minTermLength()"
+  [placeholder]="placeholder() ?? ''"
+  typeToSearchText="Please enter {{ minTermLength() }} or more characters"
+  [trackByFn]="trackByFn"
+  [typeahead]="searchOnServerSide() ? input$ : emptyInput$"
+  [loading]="loading()"
+  [searchable]="searchable()"
+  [bindLabel]="bindLabel()"
+  [bindValue]="bindValue()"
+  [markFirst]="markFirst()"
+  [addTagText]="addTagText()"
+  [clearAllText]="clearAllText()"
+  [dropdownPosition]="dropdownPosition()"
+  [closeOnSelect]="!multiple()"
+  [openOnEnter]="openOnEnter()"
+  [maxSelectedItems]="maxSelectedItems()"
+  [virtualScroll]="virtualScroll()"
+  [appendTo]="appendTo()"
+  [readonly]="readonly()"
+  [clearable]="clearable()"
+  [multiple]="multiple()"
+  [hideSelected]="hideSelected()"
+  [editableSearchTerm]="editableSearchTerm()"
+  (blur)="blur($event)"
+  (focus)="focusEvent.emit($event)"
+  (change)="change($event)"
+  (remove)="removeEvent.emit($event)"
+  (open)="openEvent.emit($event)"
+  (close)="onClose()"
+  (add)="addEvent.emit($event)"
+  (scrollToEnd)="onScroll()"
+>
+  <ng-template ng-clearbutton-tmp>
+    <cica-clear-button [cicaTooltip]="'Clear'"
+      (iconClick)="clear($event)"
+     />
+  </ng-template>
+  <ng-template
+    ng-multi-label-tmp
+    let-items="items"
+    let-clear="clear"
+  >
+    @if (items.length > 2) {
+      @for (item of items | slice: 0 : 1; track $index) {
+        <ng-template
+          [ngTemplateOutlet]="multiLabelTemplate"
+          [ngTemplateOutletContext]="{ item: item, clear: clear }"
+        >
+        </ng-template>
+      }
+      <div
+        (mouseenter)="mouseenterInPopover.next({ type: 'open', event: $event })"
+        (mouseleave)="mouseleavePopover.next()"
+        severity="secondary"
+        class="cursor-pointer"
+        value=""
+      >+{{ items.length - 1 }}</div>
+      <div #op>
+        <div
+          class="flex flex-row flex-wrap w-20rem"
+          (mouseenter)="mouseenterInPopover.next({ type: 'enter', event: $event })"
+          (mouseleave)="mouseleavePopover.next()"
+        >
+          @for (item of items | slice: 1 : items.length; track $index) {
+            <ng-template
+              [ngTemplateOutlet]="multiLabelTemplate"
+              [ngTemplateOutletContext]="{ item: item, clear: clear }"
+            >
+            </ng-template>
+          }
+        </div>
+      </div>
+    } @else {
+      @for (item of items; track $index) {
+        <ng-template
+          [ngTemplateOutlet]="multiLabelTemplate"
+          [ngTemplateOutletContext]="{ item: item, clear: clear }"
+        >
+        </ng-template>
+      }
+    }
+  </ng-template>
+  <ng-template
+    ng-label-tmp
+    let-item="item"
+    let-item$="item$"
+    let-index="index"
+    let-searchTerm="searchTerm"
+  >
+    <ng-template
+      [ngTemplateOutlet]="optionTemplate() ?? defaultTemplate"
+      [ngTemplateOutletContext]="{ item: item, searchTerm: searchTerm }"
+    >
+    </ng-template>
+  </ng-template>
+<ng-template
+  #multiLabelTemplate
+  let-item="item"
+  let-clear="clear"
+>
+  <div severity="secondary">
+
+    <ng-template
+      [ngTemplateOutlet]="optionTemplate() || defaultTemplate"
+      [ngTemplateOutletContext]="{ item: item }"
+    >
+    </ng-template>
+  
+    <i
+      class="pi pi-times close-icon cursor-pointer" style="padding: 4px;"
+      (click)="clear(item)"
+      (keydown.enter)="clear(item)"
+      tabindex="2"
+    >X</i>
+  </div>
+</ng-template>
+</ng-select>
+
+<ng-template
+  #defaultTemplate
+  let-item="item"
+  let-searchTerm="searchTerm"
+>
+  <span
+    cicaTextOverflow
+    position="right"
+    (mouseenter)="optionHover($event)"
+  >   @if(bindLabel()){
+      {{ item[bindLabel()] }}
+  } @else {
+     {{item}}
+  }
+   
+  </span>
+
+</ng-template>

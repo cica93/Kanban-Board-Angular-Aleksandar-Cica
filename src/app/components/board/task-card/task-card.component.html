@@ -5,7 +5,7 @@
     >{{ task().taskPriority }}</cica-badge>
   <ng-content slot="conrent">
     <p>{{ task().description }}</p>
-    <div class="flex flex-column justify-content-space-between margin-top-md">
+    <div class="avatar">
       @let users = task().users;
       <cica-avatar-group>
         @for (user of users | slice: 0 : maxVisibleImages; track user.id) {
@@ -23,35 +23,7 @@
         }
       </cica-avatar-group>
 
-      <cica-menu-button [(isOpen)]="isOpen" [position]="'right'">
-        <cica-ui-list (click)="isOpen.set(false)">
-          <cica-ui-list-item
-            [button]="true"
-            [headerText]="'Edit task'"
-            cicaModal
-            [confirmLabel]="'Edit'"
-            [initValue]="task()"
-            (onSuccess)="onEdit.emit(this.task())"
-            class="cursor-pointer"
-          >
-           <span slot="start" class="material-symbols-rounded">edit</span>
-
-            <strong>Edit</strong>
-          </cica-ui-list-item>
-
-          <cica-ui-list-item
-            [button]="true"
-            [headerText]="'Are you sure?'"
-            [isDelete]="true"
-            [cicaModal]="'Delete task with id ' + task().id + '?'"
-            [confirmLabel]="'Delete'"
-            class="cursor-pointer"
-            (onConfirm)="deleteTask()"
-          >
-            <span slot="start" class="material-symbols-rounded">delete</span>
-            <strong>Delete</strong>
-          </cica-ui-list-item>
-        </cica-ui-list>
+      <cica-menu-button [(isOpen)]="isOpen" [position]="'right'" [listItems]="listItems()">
       </cica-menu-button>
     </div>
   </ng-content>

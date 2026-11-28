@@ -1,0 +1,40 @@
+<div class="dropdown-container">
+  @if(headerTemplate()){
+    <div class="width-full">
+      <ng-container [ngTemplateOutlet]="headerTemplate()"></ng-container>
+    </div>
+  }
+  <ul class="options"     
+      role="listbox" 
+      [style.maxHeight]="maxHight()"  
+      (scroll)="onScroll($event)">
+      @for (option of options(); track $index; let i = $index) {
+          <li
+            role="option"
+            [class.active]="activeIndex() === i"
+            [attr.aria-selected]="value() === option"
+            [class.disabled]="$any(option).disabled"
+            (mousedown)="$event.preventDefault()"
+            (click)="optionSelect(option, i)"
+          >
+            <ng-container 
+              [ngTemplateOutlet]="optionTemplate() ?? defaultOptionTemplate" 
+              [ngTemplateOutletContext]="{option: option}">
+            </ng-container>
+          </li>
+      } @empty {
+          @if(notFoundTemplate()){
+              <ng-container [ngTemplateOutlet]="notFoundTemplate()"></ng-container>
+          }
+      }
+  </ul>
+   @if(footerTemplate()){
+     <div class="width-full">
+      <ng-container [ngTemplateOutlet]="footerTemplate()"></ng-container>
+    </div>
+  }
+</div>
+
+<ng-template #defaultOptionTemplate let-option="option">
+  {{ option }}
+</ng-template>

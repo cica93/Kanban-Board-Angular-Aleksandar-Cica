@@ -6,7 +6,6 @@
         gap: .5rem; 
         border-bottom: 1px solid #e2e8f0; 
         width: 100%;
-       
     }
 
     .tab-header {
@@ -19,6 +18,14 @@
 
     .tab:not(.disabled):hover {
       background-color: #e5e8ed;
+    }
+
+    .tab-content {
+        display: none;
+        padding: 8px;
+        &.active {
+            display: block;
+        }
     }
     
     .tab { 

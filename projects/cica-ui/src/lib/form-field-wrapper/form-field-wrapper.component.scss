@@ -1,4 +1,5 @@
 @use './../../variables' as vars;
+@use './../../colors' as colors;
 
 :host {
     display: flex;
@@ -6,20 +7,41 @@
     gap: 4px;
     width: 100%;
 
-    .content {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+    .label-right {
+        text-align: right;
     }
 
-    .content:has(input[type='checkbox']) {
+    .wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      &.no-gap {
+        gap:0;
+      }
+      &.label-left:not(:has(input[type='checkbox']) ) {
+        flex-direction: row;
+        gap: vars.$space-m;
+        align-items: center;
+        > .content {
+            width: 100%;
+        }
+      }
+    }
+
+    .wrapper:has(input[type='checkbox']) {
        flex-direction: row-reverse;
        justify-content: flex-end;
        align-items: center;
+       gap: vars.$space-m;
+    }
+
+    .content {
+        display: flex;
+        flex-direction: column;
+        gap:vars.$space-xxs;
     }
      
-    .content {
-
+    .wrapper {
         ::ng-deep cica-input {
             input, textarea {
                 border-radius: 4px;
@@ -37,21 +59,18 @@
     .invalid {
         ::ng-deep cica-input {
             input, textarea {
-                border: 2px solid red !important;
+                border: 2px solid var(--danger-color, colors.$danger-color) !important;
 
             }
         }
 
-        ::ng-deep ng-select > .ng-select-container{
-            border: 2px solid red !important;
+        ::ng-deep cica-select ng-select > .ng-select-container{
+            border: 2px solid var(--danger-color, colors.$danger-color) !important;
         }
     }
  
-
-    
-
     .requred, .error-message {
-      color: #dc3545;
+      color: var(--danger-color, colors.$danger-color);
     }
 
     .error-message {
@@ -66,5 +85,5 @@
 :host(.disabled) {
     pointer-events: none;
     cursor: not-allowed;
-    background-color: rgb(134, 132, 129);      
+   // background-color: rgb(134, 132, 129);      
 }

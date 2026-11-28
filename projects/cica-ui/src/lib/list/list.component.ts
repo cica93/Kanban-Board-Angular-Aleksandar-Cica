@@ -2,10 +2,10 @@ import { Component } from '@angular/core';
 
 @Component({
   imports: [],
-  selector: 'cica-ui-list',
+  selector: 'cica-list',
   styleUrl: './list.component.scss',
   template: `
-    <div class="ui-list">
+    <div class="list">
       <ng-content></ng-content>
     </div>
   `,

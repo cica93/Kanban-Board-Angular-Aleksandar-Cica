@@ -2,11 +2,11 @@ import { Component, input } from '@angular/core';
 
 @Component({
   imports: [],
-  selector: 'cica-ui-list-item',
+  selector: 'cica-list-item',
   styleUrl: './list-item.component.scss',
   template: `
     <div
-      class="ui-list-item"
+      class="list-item"
       [class.clickable]="button()"
     >
       <div class="item-start">

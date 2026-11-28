@@ -1,13 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { AccordionComponent, AccordionItemComponent, AccordionTitleComponent } from 'cica-ui';
 
 @Component({
-  imports: [
-    AccordionComponent,
-    AccordionComponent,
-    AccordionItemComponent,
-    AccordionTitleComponent,
-  ],
+  imports: [],
   selector: 'app-setup',
   styleUrl: './setup.component.scss',
   templateUrl: './setup.component.html',
@@ -21,9 +15,6 @@ export class SetupComponent implements OnInit, OnDestroy {
       true;
     document.querySelector<HTMLInputElement>(
       '#position-' + html.getAttribute('data-sidebar-position'),
-    )!.checked = true;
-    document.querySelector<HTMLInputElement>(
-      '#theme-' + html.getAttribute('data-sidebar-theme'),
     )!.checked = true;
 
     this.observer = new MutationObserver((mutations) => {

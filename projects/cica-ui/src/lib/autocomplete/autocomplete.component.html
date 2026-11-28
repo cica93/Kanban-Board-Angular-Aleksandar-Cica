@@ -1,0 +1,29 @@
+
+<div class="autocomplete" (cicaClickOutside)="isOpen.set(false)">
+  <cica-input 
+      [(value)]="query" 
+      [disabled]="disabled()" 
+      (clearClick)="clear()"
+      (keydown)="onKeydown($event)"
+      (inputInput)="onInputEvent($event)"
+      [placeholder]="placeholder()" 
+      [clearable]="clearable()">
+  </cica-input>
+
+  @if (isOpen() && !disabled()) {
+   <cica-dropdown-panel [class.hidden]="filteredOptions().length === 0"
+    [options]="filteredOptions()"
+    [(activeIndex)]="activeIndex"
+    [(value)]="value"
+    (valueChange)="isOpen.set(false)"
+    [optionTemplate]="optionTemplate() ?? defaultOptionTemplate"
+    [maxHight]="maxHight()"
+   >
+   </cica-dropdown-panel>
+  }
+</div>
+
+<ng-template #defaultOptionTemplate let-option="option">
+  {{ displayWith()(option) }}
+</ng-template>
+

@@ -1,17 +1,23 @@
 
 @let isInvalid = errorMessage() && touched();
-<div class="content" [class.invalid]="isInvalid">
-    <label>{{label() }} 
+<div class="wrapper" [class.label-left]="labelPosition() === 'left'"
+    [class.no-gap]="noGap()"  
+    [class.invalid]="isInvalid">
+    <label [class.label-right]="labelAlignment() === 'right'" [style.width]="labelWidth() || 'unset' ">{{label() }} 
     @if(required()){
         <span class="requred">*</span>
     }
     </label>
-    <ng-content />
+    <div class="content">
+        <ng-content />
+        @if(isInvalid){ 
+            <span class="error-message">
+            {{errorMessage()}}
+            </span>
+        }
+    </div>
+  
 </div>
 
-@if(isInvalid){ 
-<span class="error-message">
-   {{errorMessage()}}
-</span>
-}
+
 

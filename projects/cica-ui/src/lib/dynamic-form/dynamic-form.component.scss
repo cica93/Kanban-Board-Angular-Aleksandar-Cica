@@ -1,0 +1,18 @@
+:host {
+    height: 100%;
+    form {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+
+        @for $i from 1 through 12 {
+            .col-#{$i} {
+                width: calc(100% / 12 * #{$i});
+            }
+        }
+    }
+
+    .field {
+        margin: 8px;
+    }
+}

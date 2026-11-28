@@ -7,20 +7,18 @@ import { map, merge } from 'rxjs';
 @Component({
   selector: 'cica-accordion',
   imports: [],
-  template: `
-      <ng-content select="cica-accordion-item" />
-  `,
+  template: ` <ng-content select="cica-accordion-item" /> `,
 })
 export class AccordionComponent {
   private items = contentChildren(AccordionItemComponent);
   multiple = input(false);
-  initialyOpen = input<number[] | number>([]);
+  initiallyOpen = input<number[] | number>([]);
 
   constructor() {
     effect(() => {
       const items = this.items();
 
-      const value = this.initialyOpen();
+      const value = this.initiallyOpen();
       const initiallyOpen = Array.isArray(value) ? value : [value];
 
       items.forEach((item, index) => {

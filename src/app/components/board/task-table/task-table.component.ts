@@ -3,11 +3,10 @@ import { CrudButtonsComponent } from '@components/shared/crud-buttons/crud-butto
 import {
   AbstractTaskService,
   Task,
-  TASK_PRIORITIES,
   TASK_STATUSES_OPTIONS,
+  TaskForm,
 } from '@service/abstract.task.service';
 import { ColDef } from 'ag-grid-community';
-import { SelectComponent } from '../select/select.component';
 import {
   AgGridWrapperComponent,
   GRID_DATA_PROVIDER,
@@ -15,8 +14,9 @@ import {
 } from '@components/ag-grid-wrapper/ag-grid-wrapper.component';
 import { TaskService } from '@service/task.service';
 import { DatePipe } from '@angular/common';
-import { ModalOptions, SUBMIT_FORM_TOKEN_LOAD } from 'cica-ui';
-import { submit } from '@angular/forms/signals';
+import { FormConfiguration, ModalOptions } from 'cica-ui';
+import { TaskformConfig } from './task-modal-configuration';
+import { newTask } from '../board.component';
 
 @Component({
   imports: [AgGridWrapperComponent],
@@ -27,13 +27,6 @@ import { submit } from '@angular/forms/signals';
     {
       provide: AbstractTaskService,
       useClass: TaskService,
-    },
-    {
-      provide: SUBMIT_FORM_TOKEN_LOAD,
-      useValue: () =>
-        import('../../board/task-card/task-form/task-form.component').then(
-          (module) => module.TaskFormComponent,
-        ),
     },
     {
       provide: GRID_DATA_PROVIDER,
@@ -52,6 +45,7 @@ import { submit } from '@angular/forms/signals';
 })
 export class TaskTableComponent {
   gridWrapper = viewChild.required(AgGridWrapperComponent);
+  formConfig: FormConfiguration<TaskForm> = TaskformConfig;
   private readonly injector = inject(Injector);
   private readonly datePipe = inject(DatePipe);
   private readonly modalService = injectAsync(() => import('cica-ui').then((m) => m.ModalService));
@@ -74,31 +68,40 @@ export class TaskTableComponent {
       field: 'taskStatus',
       headerName: 'Status',
       flex: 0.5,
+      hide: true,
       tooltipValueGetter: overflowTooltip,
-      filter: SelectComponent,
-      filterParams: {
-        items: TASK_STATUSES_OPTIONS,
-        bindValue: 'value',
-        bindLabel: 'label',
-        placeholder: 'Select task status',
-        multiple: true,
-        id: 'task-status',
-        openOnInit: true,
+      filter: 'agSetColumnFilter',
+      cellEditorParams: {
+        values: Object.values(TASK_STATUSES_OPTIONS),
       },
+      valueFormatter: (params) => params.value?.replace('_', ' '),
+      filterParams: {
+        values: Object.values(TASK_STATUSES_OPTIONS),
+      },
+      // filter: SelectComponent,
+      // filterParams: {
+      //   items: TASK_STATUSES_OPTIONS,
+      //   bindValue: 'value',
+      //   bindLabel: 'label',
+      //   placeholder: 'Select task status',
+      //   multiple: true,
+      //   id: 'task-status',
+      //   openOnInit: true,
+      // },
     },
     {
       field: 'taskPriority',
       headerName: 'Priority',
       flex: 0.5,
       tooltipValueGetter: overflowTooltip,
-      filter: SelectComponent,
-      filterParams: {
-        items: TASK_PRIORITIES,
-        placeholder: 'Select task priority',
-        multiple: true,
-        id: 'task-priority',
-        openOnInit: true,
-      },
+      // filter: SelectComponent,
+      // filterParams: {
+      //   items: TASK_PRIORITIES,
+      //   placeholder: 'Select task priority',
+      //   multiple: true,
+      //   id: 'task-priority',
+      //   openOnInit: true,
+      // },
     },
     {
       field: 'version',
@@ -145,21 +148,17 @@ export class TaskTableComponent {
         entityName: 'Task',
         createClickedFunction: async () => {
           const service = await this.modalService();
-          const component = await service.openEditModal({
+          const { submitFormRef } = service.openEditModal({
             injector: this.injector,
+            initValue: newTask,
+            formConfig: this.formConfig,
             modalOptions: {
               headerText: 'Save Task',
               confirmLabel: 'Save',
             } as ModalOptions,
           });
-          component.componentRef.instance.onCancel.subscribe(() => {
-            service.close(component.componentRef);
-          });
-          component.componentRef.instance.onConfirm.subscribe(() => {
-            submit(component.submitFormRef.instance.form);
-          });
-          component.submitFormRef.instance.onSuccess.subscribe(() => {
-            service.close(component.componentRef);
+          submitFormRef.instance.onSubmitForm.subscribe((value) => {
+            console.log(value);
           });
         },
         clearClickedFunction: () => {
@@ -178,22 +177,17 @@ export class TaskTableComponent {
         showEditButton: true,
         editClickedFunction: async (task: Task) => {
           const service = await this.modalService();
-          const component = await service.openEditModal({
+          const { submitFormRef } = service.openEditModal({
             injector: this.injector,
+            initValue: task,
+            formConfig: this.formConfig,
             modalOptions: {
-              initValue: task,
               headerText: 'Edit Task',
               confirmLabel: 'Edit',
             } as ModalOptions,
           });
-          component.componentRef.instance.onCancel.subscribe(() => {
-            service.close(component.componentRef);
-          });
-          component.componentRef.instance.onConfirm.subscribe(() => {
-            submit(component.submitFormRef.instance.form);
-          });
-          component.submitFormRef.instance.onSuccess.subscribe(() => {
-            service.close(component.componentRef);
+          submitFormRef.instance.onSubmitForm.subscribe((value) => {
+            console.log(value);
           });
         },
         deleteClickedFunction: async () => {
@@ -201,10 +195,7 @@ export class TaskTableComponent {
           const component = service.openDeleteModal({
             modalOptions: {} as ModalOptions,
           });
-          component.instance.onCancel.subscribe(() => {
-            service.close(component);
-          });
-          component.instance.onConfirm.subscribe(() => {
+          component.instance.ok.subscribe(() => {
             service.close(component);
           });
         },

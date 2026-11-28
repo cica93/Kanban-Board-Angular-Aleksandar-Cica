@@ -19,17 +19,20 @@ export const BADGE_COLOR_MAP = Object.fromEntries(
   TASK_PRIORITIES.map((priority, index) => [priority, BADGE_TYPE[index]]),
 ) as Record<TaskPriority, BadgeColor>;
 
-export interface Task {
-  id: number;
+export interface TaskForm {
   title: string;
-  version: number;
-  taskOrder: number;
   description: string;
   taskStatus: TaskStatus;
   taskPriority: TaskPriority;
+  users: User[];
+}
+
+export interface Task extends TaskForm {
+  id: number;
+  version: number;
+  taskOrder: number;
   createdBy: string;
   updatedBy: string;
-  users: User[];
   createdAt?: number;
 }
 
@@ -49,9 +52,6 @@ export interface EntityChange<T> {
   entity: T;
   event: 'delete' | 'update' | 'create';
 }
-
-export type NoTUpdatableTaskFields = 'id' | 'taskOrder' | 'version' | 'createdBy' | 'updatedBy';
-export type TaskForm = Omit<Task, NoTUpdatableTaskFields>;
 
 export interface PageResponse<T> {
   content: T[];

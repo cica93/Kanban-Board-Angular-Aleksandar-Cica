@@ -1,16 +1,19 @@
-import { Directive, ElementRef, OnInit, inject, input } from '@angular/core';
+import { Directive, effect, inject, input } from '@angular/core';
+import { FOCUS_INJECTOR, Focusable } from '../types/focusable';
 
 @Directive({
   selector: '[cicaFirstFocus]',
 })
-export class FirstFocusDirective implements OnInit {
-  private readonly hostElement = inject<ElementRef<HTMLElement>>(ElementRef);
+export class FirstFocusDirective {
+  private readonly hostElement = inject<Focusable>(FOCUS_INJECTOR);
 
   cicaFirstFocus = input<boolean>(false);
 
-  ngOnInit(): void {
-    if (this.cicaFirstFocus()) {
-      this.hostElement.nativeElement.focus();
-    }
+  constructor() {
+    effect(() => {
+      if (this.cicaFirstFocus()) {
+        this.hostElement.focus();
+      }
+    });
   }
 }

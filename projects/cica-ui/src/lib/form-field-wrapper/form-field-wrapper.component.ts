@@ -13,9 +13,11 @@ import { FormField } from '@angular/forms/signals';
 })
 export class FormFieldWrapperComponent<T> {
   control = contentChild<FormField<T>>(FormField<T>);
-
+  noGap = input(false);
   label = input<string>('');
-
+  labelWidth = input<string | undefined>();
+  labelPosition = input<'top' | 'left'>('top');
+  labelAlignment = input<'left' | 'right'>('left');
   errorMessage = computed(() => {
     const errors = this.control()?.errors?.();
     return errors && errors[0] && errors[0].message;

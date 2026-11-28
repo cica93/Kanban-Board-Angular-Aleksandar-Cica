@@ -1,0 +1,62 @@
+
+<div class="datepicker" (cicaClickOutside)="isOpen.set(false)">
+  <cica-input 
+    [readonly]="readonly()"
+    (inputInput)="setDate($event)"
+    [disabled]="disabled()"
+    [value]="valueAsString()"
+    [clearable]="clearable()"
+    (inputClick)="open()"
+    [placeholder]="placeholder()">
+  </cica-input>
+
+  @if (isOpen()) {
+    <div class="calendar">
+
+      <div class="calendar-header">
+        <button type="button" (click)="previousMonth()">‹</button>
+
+        <span>{{ monthYear() }}</span>
+
+        <button type="button" (click)="nextMonth()">›</button>
+      </div>
+
+      <div class="calendar-grid">
+        @for (day of ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']; track day) {
+          <div class="weekday">{{ day }}</div>
+        }
+
+        @for (date of days(); track $index) {
+          <button
+            type="button"
+            class="calendar-day"
+            [class.selected]="isSelected(date)"
+            [class.in-range]="isInRange(date)"
+            [disabled]="isDisabled(date)"
+            (click)="date && selectDate(date)"
+          >
+            {{ date?.getDate().toLocaleString() ?? '' }}
+          </button>
+        }
+      </div>
+
+      <div class="calendar-footer">
+        @if(inclideTime()){
+        <cica-time-picker 
+          style="max-width: 150px;"
+          [minuteStep]="minuteStep()"
+          [readonly]="readonly()"
+          [value]="timeValue()"
+          [dropdownPosition]="'top'"
+          (valueChange)="setTime($event)"
+          >
+        </cica-time-picker>
+        }  
+        @if(selectionType()!=='range'){
+          <button type="button" (click)="today()">{{inclideTime() ? 'Now' : 'Today'}}</button>
+        }
+      </div>
+    </div>
+  }
+</div>
+

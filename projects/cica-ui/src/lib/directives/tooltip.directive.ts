@@ -10,6 +10,8 @@ import {
   EmbeddedViewRef,
 } from '@angular/core';
 
+export type TooltipPosition = 'top' | 'bottom' | 'left' | 'right';
+
 @Directive({
   selector: '[cicaTooltip]',
   exportAs: 'cicaTooltip',
@@ -24,8 +26,8 @@ export class TooltipDirective implements OnDestroy {
   tooltipPosition = input<'top' | 'bottom' | 'left' | 'right'>('top');
   tooltipDisabled = input<boolean>(false);
 
-  private tooltipElement: HTMLElement | null = null;
-  private tooltipView?: EmbeddedViewRef<any>;
+  private tooltipElement: HTMLElement | null  = null;
+  private tooltipView?: EmbeddedViewRef<any> | null;
   private showTimeout?: ReturnType<typeof setTimeout>;
   private hideTimeout?: ReturnType<typeof setTimeout>;
   private readonly elementRef = inject(ElementRef<HTMLElement>);
@@ -55,31 +57,17 @@ export class TooltipDirective implements OnDestroy {
       return;
     }
 
-    const host = this.elementRef.nativeElement;
-    const tooltip = this.renderer.createElement('div') as HTMLElement;
-    if (typeof this.cicaTooltip() === 'string') {
-      this.renderer.setProperty(tooltip, 'textContent', this.cicaTooltip());
-    } else {
-      this.renderer.addClass(tooltip, 'app-tooltip-interactive');
-      this.tooltipView = this.viewContainerRef.createEmbeddedView(
-        this.cicaTooltip() as TemplateRef<any>,
-      );
-      this.tooltipView.detectChanges();
-      for (const rootNode of this.tooltipView.rootNodes) {
-        this.renderer.appendChild(tooltip, rootNode);
-      }
-    }
-    const preferredPosition = this.tooltipPosition();
-    this.renderer.addClass(tooltip, 'app-tooltip');
-    this.renderer.addClass(tooltip, `app-tooltip-${preferredPosition}`);
-    this.renderer.appendChild(document.body, tooltip);
-
-    this.tooltipElement = tooltip;
-
-    this.positionTooltip(host, tooltip, preferredPosition);
-
+    const { tooltipElement, tooltipView } = showTooltip(
+      this.elementRef.nativeElement,
+      this.cicaTooltip(),
+      this.tooltipPosition(),
+      this.renderer,
+      this.viewContainerRef,
+    );
+    this.tooltipElement = tooltipElement;
+    this.tooltipView = tooltipView;
     requestAnimationFrame(() => {
-      this.renderer.addClass(tooltip, 'app-tooltip-visible');
+      this.renderer.addClass(this.tooltipElement, 'app-tooltip-visible');
     });
   }
 
@@ -100,55 +88,6 @@ export class TooltipDirective implements OnDestroy {
     }, 100);
 
     this.tooltipElement = null;
-  }
-
-  private positionTooltip(
-    host: HTMLElement,
-    tooltip: HTMLElement,
-    preferredPosition: 'top' | 'bottom' | 'left' | 'right',
-  ): void {
-    const viewportWidth = document.documentElement.clientWidth;
-    const viewportHeight = document.documentElement.clientHeight;
-    const hostRect = host.getBoundingClientRect();
-    const tooltipRect = tooltip.getBoundingClientRect();
-    const gap = 8;
-    const edge = 8;
-    const position = calculatePreferredPosition(
-      host,
-      tooltip,
-      preferredPosition,
-      viewportHeight,
-      viewportWidth,
-    );
-    this.renderer.removeClass(tooltip, `app-tooltip-${preferredPosition}`);
-    this.renderer.addClass(tooltip, `app-tooltip-${position}`);
-
-    let top: number;
-    let left: number;
-
-    switch (position) {
-      case 'bottom':
-        top = hostRect.bottom + gap;
-        left = hostRect.left + (hostRect.width - tooltipRect.width) / 2;
-        break;
-      case 'left':
-        top = hostRect.top + (hostRect.height - tooltipRect.height) / 2;
-        left = hostRect.left - tooltipRect.width - gap;
-        break;
-      case 'right':
-        top = hostRect.top + (hostRect.height - tooltipRect.height) / 2;
-        left = hostRect.right + gap;
-        break;
-      default:
-        top = hostRect.top - tooltipRect.height - gap;
-        left = hostRect.left + (hostRect.width - tooltipRect.width) / 2;
-    }
-
-    top = Math.max(edge, Math.min(top, viewportHeight - tooltipRect.height - edge));
-    left = Math.max(edge, Math.min(left, viewportWidth - tooltipRect.width - edge));
-
-    this.renderer.setStyle(tooltip, 'top', `${top}px`);
-    this.renderer.setStyle(tooltip, 'left', `${left}px`);
   }
 
   private clearTimeouts(): void {
@@ -210,6 +149,84 @@ export function calculateFits(
     left: hostRect.left >= childRect.width + gap + edge,
     right: viewportWidth - hostRect.right >= childRect.width + gap + edge,
   };
+}
+
+export function showTooltip(
+  host: HTMLElement,
+  tooltip: string | TemplateRef<any>,
+  preferredPosition: TooltipPosition,
+  renderer: Renderer2,
+  viewContainerRef?: ViewContainerRef,
+): { tooltipElement: HTMLElement; tooltipView: EmbeddedViewRef<any> | null } {
+  let tooltipView = null;
+  const tooltipElement = renderer.createElement('div') as HTMLElement;
+  if (typeof tooltip === 'string') {
+    renderer.setProperty(tooltipElement, 'textContent', tooltip);
+  } else if(viewContainerRef) {
+    renderer.addClass(tooltipElement, 'app-tooltip-interactive');
+    tooltipView = viewContainerRef.createEmbeddedView(tooltip as TemplateRef<any>);
+    tooltipView.detectChanges();
+    for (const rootNode of tooltipView.rootNodes) {
+      renderer.appendChild(tooltipElement, rootNode);
+    }
+  }
+  renderer.addClass(tooltipElement, 'app-tooltip');
+  renderer.addClass(tooltipElement, `app-tooltip-${preferredPosition}`);
+  renderer.appendChild(document.body, tooltipElement);
+
+  positionTooltip(host, tooltipElement, preferredPosition, renderer);
+
+  return { tooltipElement, tooltipView };
+}
+
+export function positionTooltip(
+  host: HTMLElement,
+  tooltip: HTMLElement,
+  preferredPosition: 'top' | 'bottom' | 'left' | 'right',
+  renderer: Renderer2
+): void {
+  const viewportWidth = document.documentElement.clientWidth;
+  const viewportHeight = document.documentElement.clientHeight;
+  const hostRect = host.getBoundingClientRect();
+  const tooltipRect = tooltip.getBoundingClientRect();
+  const gap = 8;
+  const edge = 8;
+  const position = calculatePreferredPosition(
+    host,
+    tooltip,
+    preferredPosition,
+    viewportHeight,
+    viewportWidth,
+  );
+  renderer.removeClass(tooltip, `app-tooltip-${preferredPosition}`);
+  renderer.addClass(tooltip, `app-tooltip-${position}`);
+
+  let top: number;
+  let left: number;
+
+  switch (position) {
+    case 'bottom':
+      top = hostRect.bottom + gap;
+      left = hostRect.left + (hostRect.width - tooltipRect.width) / 2;
+      break;
+    case 'left':
+      top = hostRect.top + (hostRect.height - tooltipRect.height) / 2;
+      left = hostRect.left - tooltipRect.width - gap;
+      break;
+    case 'right':
+      top = hostRect.top + (hostRect.height - tooltipRect.height) / 2;
+      left = hostRect.right + gap;
+      break;
+    default:
+      top = hostRect.top - tooltipRect.height - gap;
+      left = hostRect.left + (hostRect.width - tooltipRect.width) / 2;
+  }
+
+  top = Math.max(edge, Math.min(top, viewportHeight - tooltipRect.height - edge));
+  left = Math.max(edge, Math.min(left, viewportWidth - tooltipRect.width - edge));
+
+  renderer.setStyle(tooltip, 'top', `${top}px`);
+  renderer.setStyle(tooltip, 'left', `${left}px`);
 }
 
 export const OpositePosition = {

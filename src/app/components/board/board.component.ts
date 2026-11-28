@@ -1,21 +1,12 @@
-import {
-  ApplicationRef,
-  Component,
-  ComponentRef,
-  computed,
-  inject,
-  injectAsync,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, computed, inject, injectAsync, signal, viewChild } from '@angular/core';
 import { firstValueFrom, tap } from 'rxjs';
 import {
   AbstractTaskService,
   Task,
   TASK_STATUSES,
+  TaskForm,
   TaskStatus,
 } from '@service/abstract.task.service';
-import { TaskCardComponent } from '@components/board/task-card/task-card.component';
 import {
   CdkDragDrop,
   DragDropModule,
@@ -25,44 +16,42 @@ import {
 
 import {
   BecomeVisibleDirective,
-  ModalDirective,
-  destroy,
-  SUBMIT_FORM_TOKEN_LOAD,
-  ModalComponent,
   CollectionsComponent,
   ScrollTopComponent,
+  ModalService,
+  FormConfiguration,
 } from 'cica-ui';
 import { SearchInputComponent } from '@components/shared/search-input/search-input.component';
 
 import { injectInfiniteQuery, injectMutation } from '@tanstack/angular-query-experimental';
 import { QueryClient } from '@tanstack/angular-query-experimental';
 import { CrudButtonsComponent } from '@components/shared/crud-buttons/crud-buttons.component';
+import { TaskformConfig } from './task-table/task-modal-configuration';
+import { TaskCardComponent } from './task-card/task-card.component';
 
 const limit = 5;
+
+export const newTask: TaskForm = {
+  title: '',
+  description: '',
+  taskStatus: 'TO DO',
+  taskPriority: 'LOW',
+  users: [],
+};
 
 @Component({
   selector: 'app-board',
   imports: [
-    TaskCardComponent,
     DragDropModule,
     BecomeVisibleDirective,
     SearchInputComponent,
     ScrollTopComponent,
     CollectionsComponent,
-    ModalDirective,
     CrudButtonsComponent,
+    TaskCardComponent,
   ],
   templateUrl: './board.component.html',
   styleUrl: './board.component.scss',
-  providers: [
-    {
-      provide: SUBMIT_FORM_TOKEN_LOAD,
-      useValue: () =>
-        import('../board/task-card/task-form/task-form.component').then(
-          (module) => module.TaskFormComponent,
-        ),
-    },
-  ],
 })
 export class BoardComponent {
   hasMoreTasks = true;
@@ -72,16 +61,16 @@ export class BoardComponent {
   currPage = 0;
   searchValue = signal<string | null>(null);
   showModal = signal<boolean>(false);
+
   TASK_STATUSES = [...TASK_STATUSES];
+  formConfig: FormConfiguration<TaskForm> = TaskformConfig;
   becomeVisible = viewChild.required<BecomeVisibleDirective>(BecomeVisibleDirective);
-  private readonly appRef = inject(ApplicationRef);
+  private readonly modalService = inject(ModalService);
   private readonly queryClient = inject(QueryClient);
+
   private readonly taskService = inject(AbstractTaskService);
   private readonly messageService = injectAsync(() =>
     import('@service/message.handler.service').then((a) => a.MessageHandlerService),
-  );
-  private readonly cdr = injectAsync(() =>
-    import('@angular/core').then((a) => a.ChangeDetectorRef),
   );
 
   readonly tasksQuery = injectInfiniteQuery(() => ({
@@ -140,55 +129,100 @@ export class BoardComponent {
     mutationFn: ({ id, version }: Task) => firstValueFrom(this.taskService.delete(id, version)),
   }));
 
-  async deleteTask(event: { task: Task; modal: ComponentRef<ModalComponent> }): Promise<void> {
-    this.dismissMenu();
-    this.deleteTaskMutation.mutate(event.task, {
-      onSuccess: async () => {
-        destroy(this.appRef, event.modal);
-        (await this.messageService()).successEvent.next({
-          summary: 'Success',
-          detail: `Task with id: ${event.task.id} is deleted`,
-        });
+  readonly createTaskMutation = injectMutation(() => ({
+    mutationFn: (task: Task) => firstValueFrom(this.taskService.post(task)),
+  }));
+
+  readonly editTaskMutation = injectMutation(() => ({
+    mutationFn: ({ id, version, ...rest }: Task) =>
+      firstValueFrom(this.taskService.put(id, version, rest)),
+  }));
+
+  async deleteTask(task: Task): Promise<void> {
+    const component = this.modalService.openDeleteModal({
+      modalOptions: {
+        modalPosition: 'center',
+        confirmLabel: 'Delete',
+        headerText: 'Delete task?',
+        showWarningIcon: true,
+        content: 'Are you sure delete task?',
       },
-      onError: async () => {
-        (await this.messageService()).errorEvent.next({
-          summary: 'Error',
-          detail: `Task with id: ${event.task.id} can not be deleted`,
-        });
+    });
+    component.instance.ok.subscribe(() => {
+      this.deleteTaskMutation.mutate(task, {
+        onSuccess: async () => {
+          this.modalService.close(component);
+          (await this.messageService()).successEvent.next({
+            summary: 'Success',
+            detail: `Task with id: ${task.id} is deleted`,
+          });
+        },
+      });
+      this.resetTaskFilters();
+      this.modalService.close(component);
+    });
+  }
+
+  async editTask(task: Task): Promise<void> {
+    const { componentRef, submitFormRef } = this.modalService.openEditModal({
+      initValue: structuredClone(task),
+      formConfig: this.formConfig,
+      modalOptions: {
+        modalPosition: 'right',
+        confirmLabel: 'Edit',
+        headerText: 'Edit task?',
+        showWarningIcon: false,
       },
     });
-  }
-
-  async onEdit(): Promise<void> {
-    this.dismissMenu();
-    this.resetTaskFilters();
-
-    (await this.messageService()).successEvent.next({
-      summary: 'Task changed',
-      detail: 'Success!',
+    submitFormRef.instance.onSubmitForm.subscribe((formValue) => {
+      this.editTaskMutation.mutate(
+        { ...task, ...formValue },
+        {
+          onSuccess: async () => {
+            this.modalService.close(componentRef);
+            (await this.messageService()).successEvent.next({
+              summary: 'Success',
+              detail: `Task with id: ${task.id} is edited`,
+            });
+          },
+        },
+      );
+      this.resetTaskFilters();
     });
   }
 
-  async onCreate(): Promise<void> {
-    (await this.messageService()).successEvent.next({
-      summary: 'Task created',
-      detail: 'Success!',
+  async createTask(): Promise<void> {
+    const { componentRef, submitFormRef } = this.modalService.openEditModal({
+      initValue: newTask,
+      formConfig: this.formConfig,
+      modalOptions: {
+        modalPosition: 'right',
+        confirmLabel: 'Create',
+        headerText: 'Create task?',
+        showWarningIcon: false,
+      },
     });
-  }
-
-  dismissMenu(): void {
-    this.menuIsOpen.set({});
-  }
-
-  openMenu(taskId: number): void {
-    this.menuIsOpen.set({ [taskId]: true });
+    submitFormRef.instance.onSubmitForm.subscribe((formValue) => {
+      this.createTaskMutation.mutate(formValue as Task, {
+        onSuccess: async () => {
+          this.modalService.close(componentRef);
+          (await this.messageService()).successEvent.next({
+            summary: 'Success',
+            detail: `Task created`,
+          });
+        },
+      });
+      this.resetTaskFilters();
+    });
   }
 
   resetTaskFilters(searchValue = ''): void {
     this.changeSearchValue(searchValue);
     this.requestId.set(crypto.randomUUID());
-    this.queryClient.cancelQueries();
-    this.queryClient.removeQueries();
+    this.queryClient.invalidateQueries({
+      queryKey: ['tasks'],
+      exact: false,
+    });
   }
 
   changeSearchValue(searchValue: string | null) {
@@ -221,7 +255,7 @@ export class BoardComponent {
               event.currentIndex,
             );
           }
-          this.cdr().then((a) => a.detectChanges());
+          // this.cdr().then((a) => a.detectChanges());
         },
       });
   }

@@ -1,0 +1,96 @@
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+.time-picker {
+  position: relative;
+  width: 100%;
+}
+
+.time-input-wrapper {
+  display: flex;
+  align-items: center;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: white;
+  height: 40px;
+  overflow: hidden;
+
+  &:focus-within {
+    border-color: #3b82f6;
+  }
+}
+
+
+.clock-button,
+.clear-button {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  height: 100%;
+  padding: 0 10px;
+  font-size: 18px;
+}
+
+.clock-button:disabled {
+  cursor: not-allowed;
+}
+
+.time-dropdown {
+  position: absolute;
+  z-index: 1000;
+  top: calc(100% + 4px);
+  left: 0;
+  display: flex;
+  width: 180px;
+  padding: 8px;
+  gap: 8px;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .12);
+  &.position-top {
+      top:-4px;
+      transform: translateY(-100%);
+  }
+}
+
+.time-column {
+  flex: 1;
+  min-width: 0;
+}
+
+.column-title {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.time-option {
+  border: none;
+  background: transparent;
+  padding: 7px;
+  cursor: pointer;
+  border-radius: 4px;
+  font-size: 14px;
+
+  &:hover {
+    background: #f1f5f9;
+  }
+
+  &.selected {
+    background: #3b82f6;
+    color: white;
+  }
+}

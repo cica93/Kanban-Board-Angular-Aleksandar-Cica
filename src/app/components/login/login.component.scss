@@ -15,7 +15,7 @@
     flex-direction: column;
 
     h1 {
-      margin: 0;
+      text-align: center;
     }
 
     button {
@@ -23,9 +23,11 @@
       color: var(--ion-color-primary-contrast, #fff);
       border-radius: 14px;
       padding: 12px;
-
+      margin-top: 12px;
+      cursor: pointer;
       font-size: min(1rem, 48px);
       font-weight: 500;
+      width: 100%;
     }
   }
 }

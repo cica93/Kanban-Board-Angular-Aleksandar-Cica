@@ -2,18 +2,40 @@
 
       <div class="input-wrapper">
         @if(inputType() === 'textarea'){
-           <textarea 
-           [class.invalid]="invalid() && touched()"
+        <textarea 
+          #textareaElement
+          [class.invalid]="invalid() && touched()"
+          (focus)="inputFocus.emit($event)"
+          (blur)="inputBlur.emit($event)"
+          [disabled]="disabled()"
           [value]="value()"
-          (input)="changeTextarea($event.target)"
-          placeholder="{{ placeholder() ? placeholder() : 'Enter ' +label()}}"></textarea>
+          [readOnly]="readonly()"
+          (click)="inputClick.emit($event)"
+          (keydown)="$event.stopPropagation(); keydown.emit($event)"
+          (input)="onInput($event)"
+          [placeholder]="placeholder()">
+        </textarea>
         } @else {
         <input
+          #inputElement
+          [minLength]="minLength()"
+          [maxLength]="maxLength()"
           [class.invalid]="invalid() && touched()"
           [type]="inputType()"
+          (cicaDebounceInput)="debounceInputChange.emit($event)"
+          [debounceTime]="debounceTime() ?? 300"
+          [readOnly]="readonly()"
           [value]="value()"
-          (input)="value.set($event.target.value)"
-          placeholder="{{ placeholder() ? placeholder() : 'Enter ' +label()}}"
+          [min]="minValue()"
+          [disabled]="disabled()"
+          [max]="maxValue()"
+          [checked]="!!value()"
+          (click)="inputClick.emit($event)"
+          (keydown)="$event.stopPropagation(); keydown.emit($event)"
+          (focus)="inputFocus.emit($event)"
+          (blur)="inputBlur.emit($event)"
+          (input)="onInput($event)"
+          [placeholder]="placeholder()"
         />
         }
         <div class="left-icon-wrapper">
@@ -62,21 +84,8 @@
             
                
             }
-            @if(value() && showClearIcon()){
-               <span class="close-icon-wrapper" (click)="clear()"> <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <path d="M18 6 6 18" />
-      <path d="m6 6 12 12" />
-    </svg> </span>
+            @if(value() && clearable()){
+              <cica-clear-button (iconClick)="clear($event)" />
             }
         </div>
   </div>

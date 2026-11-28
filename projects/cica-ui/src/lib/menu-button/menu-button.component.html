@@ -9,6 +9,22 @@
 
   @if (isOpen()) {
     <div #menuElement class="dropdown-menu menu-vertical-position-{{menuPosition().vertical}} menu-horizontal-position-{{menuPosition().horizontal}}">
+        @if(listItems()?.length ?? 0 > 0){
+        <cica-list>
+          @for (item of listItems(); track $index) {
+          <cica-list-item
+            (click)="item.callbackFunction()"
+            [button]="true"
+            class="cursor-pointer">
+              @if(item.icon){
+                <span slot="start" class="material-symbols-rounded">{{item.icon}}</span>
+              }
+              <strong>{{item.label}}</strong>
+              </cica-list-item>
+            }
+            </cica-list>
+          }
+      
       <ng-content />
     </div>
   }

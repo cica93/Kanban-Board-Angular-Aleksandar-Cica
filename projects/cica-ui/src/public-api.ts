@@ -18,6 +18,7 @@ export * from './lib/avatar/avatar-group/avatar-group.component';
 export * from './lib/form-field-wrapper/form-field-wrapper.component';
 export * from './lib/carousel/carousel.component';
 export * from './lib/scroll-top/scroll-top.component';
+export * from './lib/dynamic-form/dynamic-form.component';
 
 export * from './lib/accordion/accordion-item/accordion-item.component';
 export * from './lib/accordion/accordion-title/accordion-title.component';
@@ -34,6 +35,15 @@ export * from './lib/directives/fetch-data.directive';
 export * from './lib/directives/first-focus.directive';
 export * from './lib/directives/visibility-change-directive';
 
+export * from './lib/autocomplete/autocomplete.component';
+export * from './lib/dropdown-panel/dropdown-panel.component';
+export * from './lib/datepicker/datepicker.component';
+export * from './lib/select/select.component';
+export * from './lib/time-picker/time-picker.component';
+
 export * from './lib/service/modal.service';
 export * from './lib/service/toast.service';
+
+export * from './lib/types/form-config';
+export * from './lib/types/validator-config';
 

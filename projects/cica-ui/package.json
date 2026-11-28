@@ -1,10 +1,12 @@
 {
   "name": "cica",
-  "version": "0.0.8",
+  "version": "0.0.9",
   "peerDependencies": {
     "@angular/common": "^21.0.0 || ^22.0.0",
     "@angular/core": "^21.0.0 || ^22.0.0",
     "@angular/router": "^21.0.0 || ^22.0.0",
+    "@ng-select/ng-select": "^24.0.2",
+    "@angular/forms": "^22.1.6",
     "rxjs": "^7.8.2"
   },
   "dependencies": {

@@ -1,0 +1,61 @@
+
+<div class="time-picker" (cicaClickOutside)="isOpen.set(false)">
+    <cica-input 
+    [placeholder]="placeholder()"
+      [value]="value()"
+      [disabled]="disabled()"
+      [readonly]="readonly()"
+      [maxlength]="5"
+      (valueChange)="valueChange($event)"
+      (inputClick)="toggleDropdown()"
+    >
+      <ng-container class="right-icon">
+        @if (clearable() && value() && !readonly() && !disabled()) {
+          <button
+            type="button"
+            class="clear-button"
+            (click)="clear($event)">
+            &times;
+          </button>
+       }
+      </ng-container>
+    </cica-input>
+    @if (isOpen()) {
+    <div class="time-dropdown" [class.position-top]="dropdownPosition() === 'top'">
+
+      <div class="time-column">
+        <div class="column-title">Hours</div>
+
+        <div class="options">
+          @for (hour of hours; track hour) {
+            <button
+              type="button"
+              class="time-option"
+              [class.selected]="selectedHour() === hour"
+              (click)="selectHour(hour)">
+              {{ hour }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="time-column">
+        <div class="column-title">Minutes</div>
+
+        <div class="options">
+          @for (minute of minutes; track minute) {
+            <button
+              type="button"
+              class="time-option"
+              [class.selected]="selectedMinute() === minute"
+              (click)="selectMinute(minute)">
+              {{ minute }}
+            </button>
+          }
+        </div>
+      </div>
+
+    </div>
+  }
+  </div>
+

@@ -1,0 +1,76 @@
+ @if(formTree){
+ <form [formRoot]="formTree!">
+   @for (item of formConfig() | keyvalue: originalOrder; track $index) {
+     @let value = item.value;
+      <div class="col-{{value.width ?? '12'}}">
+         <div class="field">
+    <cica-form-field-wrapper 
+         [labelPosition]="value.labelPosition ?? 'top'" 
+         [labelWidth]="value.labelWidth"
+         [labelAlignment]="value.labelAlignment ?? 'left'"
+         label="{{value.label ?? '' | titlecase}}">
+     @switch (value.type) {
+        @case ('input') {
+        <cica-input 
+            [cicaFirstFocus]="$index === 0"
+           [formField]="$any(formTree)[item.key]" 
+           [inputType]="value.inputType ?? 'text'"
+           placeholder="{{value.placeholder ?? 'Enter '+(value.label | lowercase) }}"
+           />
+        }
+        @case ('date') {
+        <cica-datepicker 
+        [cicaFirstFocus]="$index === 0"
+           [formField]="$any(formTree)[item.key]" 
+           [placeholder]="value.placeholder ?? 'Select date'"
+           [dateType]="value.dateType"
+           [inclideTime]="value.inclideTime ?? false"
+           [minuteStep]="value.minuteStep ?? 5"
+           placeholder="{{value.placeholder ?? 'Enter '+(value.label | lowercase) }}"
+           [selectionType]="value.selectionType"
+           [clearable]="value.claearable ?? false"
+           [minDate]="value.minDate"
+           [maxDate]="value.maxDate"
+        />
+        }
+         @case ('autocomplete') {
+        <cica-autocomplete 
+        [cicaFirstFocus]="$index === 0"
+           [formField]="$any(formTree)[item.key]" 
+           placeholder="{{value.placeholder ?? 'Enter '+(value.label | lowercase) }}"
+           [displayWith]="value.displayWith"
+           [filterFn]="value.filterFn"
+           [clearable]="value.claearable ?? false"
+        />
+        }
+        @case ('select') {
+        <cica-select
+        [cicaFirstFocus]="$index === 0"
+           [formField]="$any(formTree)[item.key]" 
+           [items]="value.options ?? []"
+           [searchOnServerSide]="value.searchOnServerSide"
+           [bindLabel]="value.bindLabel ?? ''"
+           [bindValue]="value.bindValue ?? ''"
+           [searchable]="value.searchable ?? true"
+           [multiple]="value.multiple ?? false"
+           placeholder="{{value.placeholder ?? 'Select '+(value.label | lowercase) }}"
+           [clearable]="value.claearable ?? false"
+           [dataFunction]="value.dataFunction"
+        ></cica-select>
+        } @case ('time') {
+          <cica-time-picker 
+          [cicaFirstFocus]="$index === 0"
+            [formField]="$any(formTree)[item.key]"   
+            placeholder="{{value.placeholder ?? 'Select '+((value.label | lowercase) ?? '') }}"
+           [clearable]="value.claearable ?? false">
+           </cica-time-picker>
+        }
+
+      }
+     </cica-form-field-wrapper>
+     </div>
+     </div>
+   }
+   <ng-content select="[type='submit'], submit"></ng-content>
+ </form>
+}

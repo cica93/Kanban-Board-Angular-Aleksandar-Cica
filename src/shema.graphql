@@ -52,8 +52,8 @@ enum TaskPriority {
 
 enum TaskStatus {
   DONE
-  IN_PROGRESS
-  TO_DO
+  IN PROGRESS
+  TO DO
 }
 
 input DragTaskInput {

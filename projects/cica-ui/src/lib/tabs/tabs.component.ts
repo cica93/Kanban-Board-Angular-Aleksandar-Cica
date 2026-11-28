@@ -1,4 +1,4 @@
-import { Component, contentChildren, effect, model } from '@angular/core';
+import { Component, contentChildren, effect, input, model } from '@angular/core';
 import { TabComponent } from './tab/tab.component';
 import { NgTemplateOutlet } from '@angular/common';
 
@@ -11,6 +11,7 @@ import { NgTemplateOutlet } from '@angular/common';
 export class TabsComponent {
   tabs = contentChildren<TabComponent>(TabComponent, { descendants: true });
   activeTab = model<number>(0);
+  loadTabsStrategy = input<'lazy' | 'eager'>('lazy');
 
   constructor() {
     effect(() => {

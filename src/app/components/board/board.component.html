@@ -7,11 +7,8 @@
       [autoFocus]="true"
     />
     <app-crud-buttons 
-      [headerText]="'Create task'"
-      cicaModal
-      [confirmLabel]="'Create'"
       class="cursor-pointer"
-      (onSuccess)="onCreate()"
+      (createClicked)="createTask()"
       [showCreateButton]="true" 
       [showDeleteButton]="false" 
       [createText]="'Create Task'"
@@ -26,7 +23,6 @@
     >
     </div>
   } @else {
- 
       <cica-collections [items]="TASK_STATUSES">
         <ng-template
           #itemTemplate
@@ -37,41 +33,33 @@
           <h2 class="text-center">
             {{ item }}
           </h2>
-          <div
-            cdkDropList
-            [id]="item"
-            [cdkDropListData]="tasksByStatus"
-            [cdkDropListConnectedTo]="TASK_STATUSES"
-            (cdkDropListDropped)="onDrop($event, item)"
-          >
-            <cica-collections
+          <cica-collections
               [items]="tasksByStatus"
               [columns]="1"
             >
-              <ng-template
+            <ng-template
                 #itemTemplate
                 let-item="item"
               >
-                <app-task-card
+                 <app-task-card
                   cdkDrag
                   cdkDragBoundary="#main-container"
-                  (openMenuEvent)="openMenu(item.id)"
                   [cdkDragData]="item"
                   [task]="item"
-                  (onDelete)="deleteTask($event)"
-                  (onEdit)="onEdit()"
+                  (onEdit)="editTask(item)"
+                  (onDelete)="deleteTask(item)"
                 />
-              </ng-template>
-            </cica-collections>
-          </div>
-        </ng-template>
+            </ng-template>
+            
+          </cica-collections>
+        </ng-template> 
       </cica-collections>
-
+    }
       <div
         (cicaBecomeVisible)="loadMore()"
         [threshold]="0.5"
         style="visibility: hidden; transform: translateY(-40px); z-index: 100"
       ></div>
-  }
   <cica-scroll-top />
 </div>
+  

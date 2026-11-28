@@ -1,5 +1,6 @@
 @use './toast';
 @use './tooltip';
+@import '@ng-select/ng-select/themes/default.theme.css';
 
 cica-accordion > cica-accordion-item:first-child > .accordion-item {
     border-top-left-radius:4px;

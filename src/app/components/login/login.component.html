@@ -1,35 +1,19 @@
+@let submitting = false;
 <div class="center-content">
-  <form [formRoot]="loginForm">
-    <h1 style="text-align: center">Login</h1>
+  <h1>Login</h1>
+    <cica-dynamic-form 
+      [formConfig]="formConfig" 
+      [submitFunction]="submitFunction"
+      [initValue]="model()">
+        <button 
+          type="submit"
+          [disabled]="submitting"
+          >
+            {{ submitting ? 'Logging in...' : 'Login' }}
 
-    <cica-form-field-wrapper label="Email">
-      <cica-input
-        placeholder="Enter email"
-        [formField]="loginForm.email"
-        [autofocus]="true"
-        id="email"
-      />
-    </cica-form-field-wrapper>
-    <cica-form-field-wrapper label="Password">
-      <cica-input
-        inputType="password"
-        label="Password"
-        [formField]="loginForm.password"
-      >
-      </cica-input>
-    </cica-form-field-wrapper>
-
-    @let submitting = loginForm().submitting();
-    <button
-      [disabled]="submitting"
-      type="submit"
-    >
-      {{ submitting ? 'Logging in...' : 'Login' }}
-
-      @if (submitting) {
-        
-      }
-    </button>
-  </form>
+            @if (submitting) {
+              
+          }
+        </button>
+  </cica-dynamic-form>
 </div>
- 

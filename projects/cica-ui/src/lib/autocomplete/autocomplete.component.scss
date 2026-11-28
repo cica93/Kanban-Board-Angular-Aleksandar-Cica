@@ -1,0 +1,21 @@
+@use './../../variables' as vars;
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+.autocomplete {
+  position: relative;
+  width: 100%;
+  cica-dropdown-panel {
+    position: absolute;
+    z-index: 1000;
+    top: calc(100% + vars.$space-xxs);
+    left: 0;
+    right: 0;
+    & .hidden {
+      display: none;
+    }
+  }
+}

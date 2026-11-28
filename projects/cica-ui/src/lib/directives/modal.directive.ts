@@ -8,26 +8,11 @@ import {
   output,
   TemplateRef,
   Injector,
-  InjectionToken,
-  InputSignal,
-  Type,
 } from '@angular/core';
-import { FieldTree, submit } from '@angular/forms/signals';
-import { Subject } from 'rxjs';
 import { ModalComponent } from '../modal/modal.component';
-import { closeModal, ModalService } from '../service/modal.service';
+import { ModalService } from '../service/modal.service';
+import { FormConfiguration } from '../types/form-config';
 
-export interface SubmitForm<INIT_VALUE = any, FORM_VALUE = any> {
-  initValue: InputSignal<INIT_VALUE | null | undefined>;
-  form: FieldTree<FORM_VALUE>;
-  onSuccess: Subject<boolean>;
-}
-
-export const SUBMIT_FORM_TOKEN_LOAD = new InjectionToken<() => Promise<Type<SubmitForm>>>(
-  'submit.form.token.load',
-);
-
-export const SUBMIT_FORM_TOKEN = new InjectionToken<Type<SubmitForm>>('app.config');
 
 @Directive({
   selector: '[cicaModal]',
@@ -35,53 +20,54 @@ export const SUBMIT_FORM_TOKEN = new InjectionToken<Type<SubmitForm>>('app.confi
     '(click)': 'handleClick()',
   },
 })
-export class ModalDirective {
+export class ModalDirective<FORM extends object, INIT extends FORM = FORM> {
   private readonly appRef = inject(ApplicationRef);
   private readonly environmentInjector = inject(EnvironmentInjector);
   private readonly injector = inject(Injector);
   private readonly modalService = inject(ModalService);
-  initValue = input<any>();
+  initValue = input<INIT>();
   cicaModal = input.required<string | TemplateRef<any>>();
   cancelLabel = input<string | undefined>();
   confirmLabel = input<string | undefined>();
   showWarningIcon = input<boolean>(false);
   fullHeight = input<boolean>(false);
   modalPosition = input<'left' | 'center' | 'right'>('center');
-  isDelete = input<boolean>(false);
   headerText = input<string | undefined>();
   onConfirm = output<{
     componentRef: ComponentRef<ModalComponent>;
     appRef: ApplicationRef;
   }>();
-  onSuccess = output<any>();
+  formConfig = input<FormConfiguration<FORM>>();
+  onSubmitForm = output<{
+    formValue: FORM;
+    initValue: INIT;
+    componentRef: ComponentRef<ModalComponent>;
+  }>();
   modalOpenEvent = output<ComponentRef<ModalComponent>>();
   onCancel = output<void>();
   componentRef?: ComponentRef<ModalComponent>;
-  private submitFormComponentRef?: ComponentRef<SubmitForm<any, any>>;
 
-  async handleClick(): Promise<void> {
-    const submitFormToken =
-      !this.isDelete() && (await this.injector.get(SUBMIT_FORM_TOKEN_LOAD, null)?.());
-
-    if (submitFormToken) {
-      const { componentRef, submitFormRef } = await this.modalService.openEditModal({
+  handleClick(): void {
+    if (this.formConfig()) {
+      const { componentRef, submitFormRef } = this.modalService.openEditModal<FORM, INIT>({
         environmentInjector: this.environmentInjector,
         injector: this.injector,
+        formConfig: this.formConfig()!,
+        initValue: this.initValue()!,
         modalOptions: {
           modalPosition: 'right',
           confirmLabel: this.confirmLabel(),
           headerText: this.headerText(),
-          initValue: this.initValue(),
         },
       });
-      componentRef.instance.onCancel.subscribe(() => {
+      componentRef.instance.cancel.subscribe(() => {
         this.modalService.close(componentRef);
       });
-      componentRef.instance.onConfirm.subscribe(() => {
-        submit(submitFormRef.instance.form);
+      componentRef.instance.ok.subscribe(() => {
+        submitFormRef.instance.sumbitForm();
       });
-      submitFormRef.instance.onSuccess.subscribe(() => {
-        this.modalService.close(componentRef);
+      submitFormRef.instance.onSubmitForm.subscribe((formValue) => {
+        this.onSubmitForm.emit({ initValue: this.initValue()!, formValue, componentRef });
       });
     } else {
       const modalRef = this.modalService.openDeleteModal({
@@ -93,11 +79,11 @@ export class ModalDirective {
         },
       });
 
-      modalRef.instance.onCancel.subscribe(() => {
-        closeModal(this.appRef, modalRef, this.submitFormComponentRef);
+      modalRef.instance.cancel.subscribe(() => {
+        this.modalService.close(modalRef);
       });
-      modalRef.instance.onConfirm.subscribe(() => {
-        closeModal(this.appRef, modalRef, this.submitFormComponentRef);
+      modalRef.instance.ok.subscribe(() => {
+        this.modalService.close(modalRef);
         this.onConfirm.emit({ componentRef: modalRef, appRef: this.appRef });
       });
     }

@@ -13,10 +13,18 @@
         </div>
     }
     </div>
-    <div class="tab-content">
+    @if(loadTabsStrategy() === 'lazy'){
+    <div class="tab-content active">
         @let content = tabs()[activeTab()]?.content();
         @if (content) {
          <ng-container [ngTemplateOutlet]="content!"></ng-container>
         }
     </div>
+    } @else {
+        @for (item of tabs(); track $index) {
+            <div class="tab-content" [class.active]="$index === activeTab()">
+                <ng-container [ngTemplateOutlet]="item.content()"></ng-container>
+            </div>
+        }
+    }
 </div>

@@ -7,13 +7,16 @@ import {
   inject,
   Injector,
   inputBinding,
+  outputBinding,
   Service,
+  signal,
   TemplateRef,
-  Type,
   ViewContainerRef,
 } from '@angular/core';
 import { ModalComponent } from '../modal/modal.component';
-import { SUBMIT_FORM_TOKEN_LOAD, SubmitForm } from '../directives/modal.directive';
+import { DynamicFormComponent } from '../dynamic-form/dynamic-form.component';
+import { FormConfiguration } from '../types/form-config';
+import { map, merge, Observable, scan, startWith, Subject } from 'rxjs';
 
 export type ModalPosition = 'left' | 'center' | 'right';
 
@@ -22,8 +25,7 @@ export interface ModalOptions {
   confirmLabel?: string;
   headerText?: string;
   fullHeight?: boolean;
-  initValue?: any;
-  modalPosition: ModalPosition;
+  modalPosition?: ModalPosition;
   showWarningIcon?: boolean;
   content?: string | TemplateRef<any>;
 }
@@ -33,26 +35,41 @@ export class ModalService {
   private readonly appRef = inject(ApplicationRef);
   private readonly environmentInjector = inject(EnvironmentInjector);
   private readonly injector = inject(Injector);
+  private readonly openModalSubject = new Subject<ComponentRef<ModalComponent>>();
+  private readonly closeModalSubject = new Subject<ComponentRef<ModalComponent>>();
+  modalCount$ = merge(
+    this.openModalSubject.asObservable().pipe(map(() => 1)),
+    this.closeModalSubject.asObservable().pipe(map(() => -1)),
+  ).pipe(
+    startWith(0),
+    scan((acc, value) => acc + value, 0),
+  );
 
-  async openEditModal(config: {
+  openModalObservable(): Observable<ComponentRef<ModalComponent>> {
+    return this.openModalSubject.asObservable();
+  }
+
+  closeModalObservable(): Observable<ComponentRef<ModalComponent>> {
+    return this.closeModalSubject.asObservable();
+  }
+
+  openEditModal<FORM extends object, INIT extends FORM = FORM>(config: {
     environmentInjector?: EnvironmentInjector;
     injector?: Injector;
+    formConfig: FormConfiguration<FORM>;
+    initValue: INIT;
     modalOptions: ModalOptions;
-  }): Promise<{
+  }): {
     componentRef: ComponentRef<ModalComponent>;
-    submitFormRef: ComponentRef<SubmitForm<any, any>>;
-  }> {
-    const injector = config.injector ?? this.injector;
-    const loadSubmitForm = injector.get(SUBMIT_FORM_TOKEN_LOAD, null);
-    if (typeof loadSubmitForm !== 'function') {
-      throw new Error('No SubmitForm loader is configured in the provided injector.');
-    }
-    const submitFormToken: Type<SubmitForm> = await loadSubmitForm();
-    const submitFormRef = createComponent<SubmitForm<any, any>>(submitFormToken, {
-      environmentInjector: config.environmentInjector ?? this.environmentInjector,
-      elementInjector: injector,
-      bindings: [inputBinding('initValue', () => config.modalOptions.initValue)],
-    });
+    submitFormRef: ComponentRef<DynamicFormComponent<FORM, INIT>>;
+  } {
+    const submitFormRef = createSubmitForm(
+      config.initValue,
+      config.formConfig,
+      this.injector,
+      config.environmentInjector ?? this.environmentInjector,
+    );
+
     this.appRef.attachView(submitFormRef.hostView);
 
     const componentRef = createComponent(ModalComponent, {
@@ -65,10 +82,18 @@ export class ModalService {
         inputBinding('fullHeight', () => true),
         inputBinding('modalPosition', () => 'right'),
         inputBinding('showWarningIcon', () => false),
+        outputBinding('cancel', () => {
+          this.close(componentRef);
+        }),
+        outputBinding('ok', () => {
+          submitFormRef.instance.sumbitForm();
+        }),
       ],
       projectableNodes: [[submitFormRef.location.nativeElement as Node]],
     });
+    this.openModalSubject.next(componentRef);
     componentRef.onDestroy(() => {
+      this.closeModalSubject.next(componentRef);
       if (!submitFormRef.hostView.destroyed) {
         this.appRef.detachView(submitFormRef.hostView);
         submitFormRef.destroy();
@@ -110,7 +135,14 @@ export class ModalService {
       ],
       projectableNodes: [contentNodes],
     });
+    componentRef.instance.cancel.subscribe(() => {
+      this.close(componentRef);
+    });
+    this.openModalSubject.next(componentRef);
     this.attachView(componentRef, contentView);
+    componentRef.onDestroy(() => {
+      this.closeModalSubject.next(componentRef);
+    });
     return componentRef;
   }
 
@@ -151,8 +183,9 @@ export function templateToNodes<T>(
 }
 
 export function closeModal(
-  appRef: ApplicationRef, ref: ComponentRef<ModalComponent> | undefined,
-  submitFormComponentRef?: ComponentRef<SubmitForm<any, any>>,
+  appRef: ApplicationRef,
+  ref: ComponentRef<ModalComponent> | undefined,
+  submitFormComponentRef?: ComponentRef<unknown>,
 ): void {
   const componentRef = ref;
   ref = undefined;
@@ -171,20 +204,20 @@ export function closeModal(
   destroy(appRef, componentRef);
 }
 
-export function createSubmitForm(
-  component: Type<SubmitForm>,
-  viewContainer: ViewContainerRef,
-  injector: Injector,
+export function createSubmitForm<FORM extends object, INIT extends FORM = FORM>(
+  initValue: INIT,
+  formConfig: FormConfiguration<FORM>,
+  elementInjector: Injector,
   environmentInjector: EnvironmentInjector,
-  initValue: any,
-): ComponentRef<SubmitForm> {
-    return viewContainer.createComponent<SubmitForm<any, any>>(component, {
-        injector: injector,
-        environmentInjector: environmentInjector,
-        bindings: [
-            inputBinding('initValue', () => (initValue ? structuredClone(initValue) : initValue))
-        ],
-    });
+): ComponentRef<DynamicFormComponent<FORM, INIT>> {
+  return createComponent<DynamicFormComponent<FORM, INIT>>(DynamicFormComponent, {
+    elementInjector,
+    environmentInjector,
+    bindings: [
+      inputBinding('initValue', signal(initValue ? structuredClone(initValue) : initValue)),
+      inputBinding('formConfig', signal(formConfig)),
+    ],
+  });
 }
 
 
