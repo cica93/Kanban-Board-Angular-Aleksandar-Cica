@@ -9,6 +9,10 @@
     "declarationMap": true,
     "types": []
   },
-  "include": ["src/**/*.ts", "../../src/app/components/shared/svg-icon.directive.ts"],
+  "include": [
+    "src/**/*.ts",
+    "../../src/app/components/shared/svg-icon.directive.ts",
+    "src/lib/types/config"
+  ],
   "exclude": ["**/*.spec.ts"]
 }

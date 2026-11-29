@@ -1,13 +1,13 @@
 
-<div class="modal-overlay modal-position-{{modalPosition()}}" 
-[class.backdrop]="backdrop() ?? config.modal.backdrop"
+<div class="modal-overlay modal-position-{{modalOptions().modalPosition}}" 
+[class.backdrop]="modalOptions().backdrop"
 >
   <div class="confirm-modal"  
-  [style.width]="width() ?? config.modal.defalutWidth"
-  [class.full-h]="fullHeight()" 
+  [style.width]="modalOptions().width"
+  [class.full-h]="modalOptions().fullHeight" 
   (cicaClickOutside)="ousideClick()">
     <div class="modal-header">
-      @if(showWarningIcon()){
+      @if(modalOptions().showWarningIcon){
       <div class="modal-icon">
         <svg viewBox="0 0 24 24" width="24" height="24"
              fill="none" stroke="currentColor"
@@ -17,7 +17,7 @@
         </svg>
       </div>
     }
-      <h3><span >{{headerText() ?? 'Are you shure?'}}</span>
+      <h3><span >{{modalOptions().headerText}}</span>
         <span (click)="onModalAction('CLOSE')" class="close-icon-wrapper"><svg
       xmlns="http://www.w3.org/2000/svg"
       width="18"
@@ -37,8 +37,8 @@
     </div>
   <ng-content />
   <div class="modal-actions">
-      <button class="btn btn-secondary" (click)="onModalAction('CANCEL')">{{ cancelLabel() ?? config.modal.cancelLabel}}</button>
-      <button class="btn btn-ok" (click)="onModalAction('OK')">{{ confirmLabel() ?? config.modal.okLabel}}</button>
+      <button class="btn btn-secondary" (click)="onModalAction('CANCEL')">{{ modalOptions().cancelLabel}}</button>
+      <button class="btn btn-ok" (click)="onModalAction('OK')">{{ modalOptions().confirmLabel }}</button>
     </div>
   </div>
 </div>

@@ -3,6 +3,7 @@ import { SelectFilterParams } from "../select/select.component";
 import { Injector } from '@angular/core';
 import { PathKind, SchemaPath, SchemaPathRules, SchemaPathTree } from '@angular/forms/signals';
 import { ValidatorConfig } from "./validator-config";
+import { RadioOption } from '../radio-group/radio-group.component';
 
 export type InputType = 'text' | 'number' | 'password' | 'checkbox' | 'textarea';
 export type SelectionType = 'range' | 'single';
@@ -24,7 +25,7 @@ type Control<FORM> =
       path: SchemaPathTree<FORM, PathKind.Root>,
     ) => boolean);
 
-export interface BaseConfiguration<FORM> {
+export interface BaseConfiguration<FORM = object> {
   placeholder?: string;
   label?: string;
   labelWidth?: string;
@@ -38,12 +39,18 @@ export interface BaseConfiguration<FORM> {
   width?: '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12';
 }
 
-export interface InputConfiguration<FORM> extends BaseConfiguration<FORM> {
-    type: 'input'
-    inputType?: InputType;
+export interface InputConfiguration<FORM = object> extends BaseConfiguration<FORM> {
+  type: 'input';
+  suffix?: string;
+  prefix?: string;
+  minValue?: number;
+  maxValue?: number;
+  minLength?: number;
+  maxLength?: number;
+  inputType?: InputType;
 }
 
-export interface DateConfiguration<FORM> extends BaseConfiguration<FORM> {
+export interface DateConfiguration<FORM = object> extends BaseConfiguration<FORM> {
   type: 'date';
   selectionType?: SelectionType;
   dateType?: DateType;
@@ -53,7 +60,7 @@ export interface DateConfiguration<FORM> extends BaseConfiguration<FORM> {
   minDate?: Date | string | null;
 }
 
-export interface SelectConfiguration<FORM> extends BaseConfiguration<FORM> {
+export interface SelectConfiguration<FORM = object> extends BaseConfiguration<FORM> {
   type: 'select';
   options?: any[];
   searchable?: boolean;
@@ -62,7 +69,7 @@ export interface SelectConfiguration<FORM> extends BaseConfiguration<FORM> {
   bindValue?: string;
   minTermLength?: number;
   maxSelectedItems?: number;
-  searchOnServerSide?: boolean
+  searchOnServerSide?: boolean;
   hideSelected?: boolean;
   virtualScroll?: boolean;
   openOnEnter?: boolean;
@@ -70,13 +77,22 @@ export interface SelectConfiguration<FORM> extends BaseConfiguration<FORM> {
   dataFunction?: (injector: Injector, selectFilterParams: SelectFilterParams) => Observable<any[]>;
 }
 
-export interface TimePickreConfiguration<FORM> extends BaseConfiguration<FORM> {
+export interface TimePickreConfiguration<FORM = object> extends BaseConfiguration<FORM> {
   type: 'time';
   showSeconds?: boolean;
   minuteStep?: number;
 }
 
-export interface AutocompleteConfiguration<FORM, T = any> extends BaseConfiguration<FORM> {
+export interface RadioGroupConfiguration<
+  FORM = object,
+  T = string,
+> extends BaseConfiguration<FORM> {
+  type: 'radio';
+  direction?: 'horizontal' | 'vertical';
+  options: RadioOption<T>[];
+}
+
+export interface AutocompleteConfiguration<FORM = object, T = any> extends BaseConfiguration<FORM> {
   type: 'autocomplete';
   options: T[];
   maxHight?: string;
@@ -84,12 +100,13 @@ export interface AutocompleteConfiguration<FORM, T = any> extends BaseConfigurat
   filterFn: (option: T, query: string) => boolean;
 }
 
-export type FormConfiguration<FORM extends object> = {
+export type FormConfiguration<FORM extends object = object> = {
   [K in keyof FORM]:
     | AutocompleteConfiguration<FORM>
     | InputConfiguration<FORM>
     | DateConfiguration<FORM>
     | SelectConfiguration<FORM>
     | TimePickreConfiguration<FORM>
+    | RadioGroupConfiguration<FORM>;
 };
 

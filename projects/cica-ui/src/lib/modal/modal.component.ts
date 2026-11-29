@@ -1,7 +1,6 @@
-import { Component, inject, input, output } from '@angular/core';
-import { ModalPosition } from '../service/modal.service';
+import { Component, input, output } from '@angular/core';
 import { ClickOutsideDirective } from '../directives/click-outside.directive';
-import { CICA_LIBRARY_CONFIG } from '../types/config.ts/cica-library-config';
+import { ModalOptions } from '../types/config/modal-options';
 
 export type MODAL_ACTION = 'OK' | 'CANCEL' | 'OUTSIDE' | 'CLOSE';
 
@@ -12,23 +11,15 @@ export type MODAL_ACTION = 'OK' | 'CANCEL' | 'OUTSIDE' | 'CLOSE';
   templateUrl: './modal.component.html',
 })
 export class ModalComponent {
-  cancelLabel = input<string | undefined>();
-  confirmLabel = input<string | undefined>();
-  fullHeight = input<boolean>(false);
-  modalPosition = input<ModalPosition>('center');
-  width = input<string | undefined>(undefined);
-  showWarningIcon = input<boolean>(true);
-  backdrop = input<boolean | undefined>(undefined);
-  headerText = input<string | undefined>();
+  modalOptions = input.required<ModalOptions>();
   action = output<MODAL_ACTION>();
 
-  readonly config = inject(CICA_LIBRARY_CONFIG);
   onModalAction(modalAction: MODAL_ACTION): void {
     this.action.emit(modalAction);
   }
 
   ousideClick(): void {
-    if (!(this.backdrop() ?? this.config.modal.backdrop)) {
+    if (!this.modalOptions().backdrop) {
       this.onModalAction('OUTSIDE');
     }
   }

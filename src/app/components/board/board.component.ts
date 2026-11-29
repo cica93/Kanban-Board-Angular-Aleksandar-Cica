@@ -1,4 +1,12 @@
-import { Component, computed, inject, injectAsync, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  injectAsync,
+  Injector,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { firstValueFrom, tap } from 'rxjs';
 import {
   AbstractTaskService,
@@ -65,6 +73,7 @@ export class BoardComponent {
   TASK_STATUSES = [...TASK_STATUSES];
   formConfig: FormConfiguration<TaskForm> = TaskformConfig;
   becomeVisible = viewChild.required<BecomeVisibleDirective>(BecomeVisibleDirective);
+  private readonly injector = inject(Injector);
   private readonly modalService = inject(ModalService);
   private readonly queryClient = inject(QueryClient);
 
@@ -169,6 +178,7 @@ export class BoardComponent {
     const { componentRef, submitFormRef } = this.modalService.openEditModal({
       initValue: structuredClone(task),
       formConfig: this.formConfig,
+      injector: this.injector,
       modalOptions: {
         modalPosition: 'right',
         confirmLabel: 'Edit',
@@ -197,6 +207,7 @@ export class BoardComponent {
     const { componentRef, submitFormRef } = this.modalService.openEditModal({
       initValue: newTask,
       formConfig: this.formConfig,
+      injector: this.injector,
       modalOptions: {
         modalPosition: 'right',
         confirmLabel: 'Create',

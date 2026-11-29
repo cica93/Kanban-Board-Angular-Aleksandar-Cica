@@ -155,7 +155,7 @@ export class TaskTableComponent {
             modalOptions: {
               headerText: 'Save Task',
               confirmLabel: 'Save',
-            } as ModalOptions,
+            },
           });
           submitFormRef.instance.onSubmitForm.subscribe((value) => {
             console.log(value);
@@ -193,7 +193,7 @@ export class TaskTableComponent {
         deleteClickedFunction: async () => {
           const service = await this.modalService();
           const component = service.openDeleteModal({
-            modalOptions: {} as ModalOptions,
+            modalOptions: {},
           });
           component.instance.action.subscribe((modalAction) => {
             if (modalAction === 'OK') {

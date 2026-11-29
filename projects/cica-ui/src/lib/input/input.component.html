@@ -1,11 +1,14 @@
 
 
-      <div class="input-wrapper">
+<div class="input-wrapper">
+        @if (prefix()) {
+    <span class="input-prefix">{{ prefix() }}</span>
+  }
         @if(inputType() === 'textarea'){
         <textarea 
           #textareaElement
           [minLength]="minLength() ?? 0"
-          [maxLength]="maxLength() ?? config.input.maxTextAreaLength"
+          [maxLength]="maxLength() ?? config.maxTextAreaLength"
           [class.invalid]="invalid() && touched()"
           (focus)="inputFocus.emit($event)"
           (blur)="inputBlur.emit($event)"
@@ -21,16 +24,16 @@
         <input
           #inputElement
           [minLength]="minLength() ?? 0"
-          [maxLength]="maxLength() ?? config.input.maxLenght"
+          [maxLength]="maxLength() ?? config.maxLenght"
           [class.invalid]="invalid() && touched()"
           [type]="inputType()"
           (cicaDebounceInput)="debounceInputChange.emit($event)"
-          [debounceTime]="debounceTime() ?? config.input.debounceTime"
+          [debounceTime]="debounceTime() ?? config.debounceTime"
           [readOnly]="readonly()"
           [value]="value()"
-          [min]="minValue() ?? config.input.minNumberValue"
+          [min]="minValue() ?? config.minNumberValue"
           [disabled]="disabled()"
-          [max]="maxValue() ?? config.input.maxNumberValue"
+          [max]="maxValue() ?? config.maxNumberValue"
           [checked]="!!value()"
           (click)="inputClick.emit($event)"
           (keydown)="$event.stopPropagation(); keydown.emit($event)"
@@ -40,6 +43,9 @@
           [placeholder]="placeholder()"
         />
         }
+          @if (suffix()) {
+    <span class="input-suffix">{{ suffix() }}</span>
+  }
         <div class="left-icon-wrapper">
             <ng-content select=".left-icon"></ng-content>
         </div>

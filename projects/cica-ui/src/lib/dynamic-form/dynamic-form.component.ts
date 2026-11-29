@@ -45,6 +45,7 @@ import { TimePickerComponent } from '../time-picker/time-picker.component';
 import { FirstFocusDirective } from '../directives/first-focus.directive';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
+import { RadioGroupComponent } from '../radio-group/radio-group.component';
 
 @Component({
   imports: [
@@ -61,6 +62,7 @@ import { of } from 'rxjs';
     TimePickerComponent,
     LowerCasePipe,
     FirstFocusDirective,
+    RadioGroupComponent,
   ],
   selector: 'cica-dynamic-form',
   styleUrl: './dynamic-form.component.scss',
@@ -268,14 +270,19 @@ export class DynamicFormComponent<FORM extends object, INIT extends FORM> implem
   }
 
   private isFunction(
-    obj: boolean | (( valueOf: <PValue>(
-          this: void,
-          p: SchemaPath<PValue, SchemaPathRules, PathKind.Root>,
-        ) => PValue, path: SchemaPathTree<FORM, PathKind.Root>) => boolean),
-  ): obj is ( valueOf: <PValue>(
-          this: void,
-          p: SchemaPath<PValue, SchemaPathRules, PathKind.Root>,
-        ) => PValue, path: SchemaPathTree<FORM, PathKind.Root>) => boolean {
+    obj:
+      | boolean
+      | ((
+          valueOf: <PValue>(
+            this: void,
+            p: SchemaPath<PValue, SchemaPathRules, PathKind.Root>,
+          ) => PValue,
+          path: SchemaPathTree<FORM, PathKind.Root>,
+        ) => boolean),
+  ): obj is (
+    valueOf: <PValue>(this: void, p: SchemaPath<PValue, SchemaPathRules, PathKind.Root>) => PValue,
+    path: SchemaPathTree<FORM, PathKind.Root>,
+  ) => boolean {
     return typeof obj === 'function';
   }
 }

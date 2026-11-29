@@ -1,3 +1,5 @@
+@use '../../variables' as vars;
+
 :host {
     height: 100%;
     form {
@@ -13,6 +15,11 @@
     }
 
     .field {
-        margin: 8px;
+        margin: vars.$space-xs;
+    }
+
+    .footer {
+        padding: 0 vars.$space-xs;
+        width: 100%;
     }
 }

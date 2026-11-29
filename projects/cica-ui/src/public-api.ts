@@ -40,6 +40,7 @@ export * from './lib/dropdown-panel/dropdown-panel.component';
 export * from './lib/datepicker/datepicker.component';
 export * from './lib/select/select.component';
 export * from './lib/time-picker/time-picker.component';
+export * from './lib/radio-group/radio-group.component';
 
 export * from './lib/service/modal.service';
 export * from './lib/service/toast.service';
@@ -47,5 +48,6 @@ export * from './lib/service/toast.service';
 export * from './lib/types/form-config';
 export * from './lib/types/validator-config';
 
-export * from './lib/types/config.ts/cica-library-config';
-export * from './lib/types/config.ts/cica-library-provider';
+export * from './lib/types/config/cica-input.config';
+export * from './lib/types/config/modal-options';
+export * from './lib/types/config/cica-library-provider';

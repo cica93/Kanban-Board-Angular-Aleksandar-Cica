@@ -24,6 +24,7 @@ export class LoginComponent {
     type: 'input',
     width: '12',
     placeholder: 'Enter email',
+    prefix: '@',
     label: 'Email',
     validators: [
       { type: 'required', message: 'Email is required' },

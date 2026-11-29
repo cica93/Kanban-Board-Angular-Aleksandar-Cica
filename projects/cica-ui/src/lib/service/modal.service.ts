@@ -17,19 +17,11 @@ import { ModalComponent } from '../modal/modal.component';
 import { DynamicFormComponent } from '../dynamic-form/dynamic-form.component';
 import { FormConfiguration } from '../types/form-config';
 import { map, merge, Observable, scan, startWith, Subject } from 'rxjs';
-
-export type ModalPosition = 'left' | 'center' | 'right';
-
-export interface ModalOptions {
-  cancelLabel?: string;
-  confirmLabel?: string;
-  width?: string;
-  headerText?: string;
-  fullHeight?: boolean;
-  modalPosition?: ModalPosition;
-  showWarningIcon?: boolean;
-  content?: string | TemplateRef<any>;
-}
+import {
+  CICA_MODAL_CONFIG_TOKEN,
+  DEFAULT_MODAL_CONFIG,
+  ModalOptions,
+} from '../types/config/modal-options';
 
 @Service()
 export class ModalService {
@@ -54,12 +46,41 @@ export class ModalService {
     return this.closeModalSubject.asObservable();
   }
 
+  private createModal(config: {
+    injector?: Injector;
+    modalOptions: Partial<ModalOptions>;
+    nodes: Node[];
+  }): ComponentRef<ModalComponent> {
+    const injectorOptions =
+      (config.injector ?? this.injector)?.get(CICA_MODAL_CONFIG_TOKEN, { optional: true }) ??
+      DEFAULT_MODAL_CONFIG;
+    const componentRef = createComponent(ModalComponent, {
+      environmentInjector: this.environmentInjector,
+      elementInjector: config.injector ?? this.injector,
+      bindings: [
+        inputBinding('modalOptions', signal({ ...injectorOptions, ...config.modalOptions })),
+        outputBinding('action', (modalAction) => {
+          if (modalAction !== 'OK') {
+            this.close(componentRef);
+          }
+        }),
+      ],
+      projectableNodes: [config.nodes],
+    });
+    this.openModalSubject.next(componentRef);
+    componentRef.instance.action.subscribe((modalAction) => {
+      if (modalAction !== 'OK') {
+        this.close(componentRef);
+      }
+    });
+    return componentRef;
+  }
+
   openEditModal<FORM extends object, INIT extends FORM = FORM>(config: {
-    environmentInjector?: EnvironmentInjector;
     injector?: Injector;
     formConfig: FormConfiguration<FORM>;
     initValue: INIT;
-    modalOptions: ModalOptions;
+    modalOptions: Partial<ModalOptions>;
   }): {
     componentRef: ComponentRef<ModalComponent>;
     submitFormRef: ComponentRef<DynamicFormComponent<FORM, INIT>>;
@@ -67,32 +88,21 @@ export class ModalService {
     const submitFormRef = createSubmitForm(
       config.initValue,
       config.formConfig,
-      this.injector,
-      config.environmentInjector ?? this.environmentInjector,
+      config.injector ?? this.injector,
+      this.environmentInjector,
     );
 
     this.appRef.attachView(submitFormRef.hostView);
-
-    const componentRef = createComponent(ModalComponent, {
-      environmentInjector: config.environmentInjector ?? this.environmentInjector,
-      elementInjector: config.injector ?? this.injector,
-      bindings: [
-        inputBinding('cancelLabel', signal(config.modalOptions.cancelLabel)),
-        inputBinding('confirmLabel', signal(config.modalOptions.confirmLabel)),
-        inputBinding('headerText', signal(config.modalOptions.headerText)),
-        inputBinding('fullHeight', signal(true)),
-        inputBinding('width', signal(config.modalOptions.width)),
-        inputBinding('modalPosition', signal('right')),
-        inputBinding('showWarningIcon', signal(false)),
-        outputBinding('action', (modalAction) => {
-          if (modalAction !== 'OK') {
-            this.close(componentRef);
-          }
-        }),
-      ],
-      projectableNodes: [[submitFormRef.location.nativeElement as Node]],
+    const componentRef = this.createModal({
+      injector: config.injector,
+      modalOptions: {
+        ...config.modalOptions,
+        modalPosition: 'right',
+        showWarningIcon: false,
+        fullHeight: true,
+      },
+      nodes: [submitFormRef.location.nativeElement as Node],
     });
-    this.openModalSubject.next(componentRef);
     componentRef.onDestroy(() => {
       this.closeModalSubject.next(componentRef);
       if (!submitFormRef.hostView.destroyed) {
@@ -105,9 +115,8 @@ export class ModalService {
   }
 
   openDeleteModal(config: {
-    environmentInjector?: EnvironmentInjector;
     injector?: Injector;
-    modalOptions: ModalOptions;
+    modalOptions: Partial<ModalOptions>;
   }): ComponentRef<ModalComponent> {
     const content = config.modalOptions.content ?? '';
     let contentView: EmbeddedViewRef<any> | undefined;
@@ -123,26 +132,17 @@ export class ModalService {
       contentNodes = contentView.rootNodes;
     }
 
-    const componentRef = createComponent<ModalComponent>(ModalComponent, {
-      environmentInjector: config.environmentInjector ?? this.environmentInjector,
-      elementInjector: config.injector ?? this.injector,
-      bindings: [
-        inputBinding('cancelLabel', signal(config.modalOptions.cancelLabel)),
-        inputBinding('confirmLabel', signal(config.modalOptions.confirmLabel)),
-        inputBinding('headerText', signal(config.modalOptions.headerText)),
-        inputBinding('fullHeight', signal(config.modalOptions.fullHeight)),
-        inputBinding('width', signal(config.modalOptions.width)),
-        inputBinding('modalPosition', signal('center')),
-        inputBinding('showWarningIcon', signal(true)),
-      ],
-      projectableNodes: [contentNodes],
+    const componentRef = this.createModal({
+      injector: config.injector,
+      modalOptions: {
+        ...config.modalOptions,
+        modalPosition: 'center',
+        showWarningIcon: true,
+        fullHeight: false,
+      },
+      nodes: contentNodes,
     });
-    componentRef.instance.action.subscribe((modalAction) => {
-      if (modalAction !== 'OK') {
-        this.close(componentRef);
-      }
-    });
-    this.openModalSubject.next(componentRef);
+
     this.attachView(componentRef, contentView);
     componentRef.onDestroy(() => {
       this.closeModalSubject.next(componentRef);

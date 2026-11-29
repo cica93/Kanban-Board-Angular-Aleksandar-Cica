@@ -4,7 +4,7 @@
 :host {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: vars.$space-xxs;
     width: 100%;
 
     .label-right {
@@ -14,7 +14,7 @@
     .wrapper {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: vars.$space-xs;
       &.no-gap {
         gap:0;
       }
@@ -41,20 +41,7 @@
         gap:vars.$space-xxs;
     }
      
-    .wrapper {
-        ::ng-deep cica-input {
-            input, textarea {
-                border-radius: 4px;
-                padding-top: var(--vertical-input-pedding, 10px);
-                padding-bottom: var(--vertical-input-pedding, 10px);
-                padding-right: var(--input-right-pedding, 10px);
-                padding-left: var(--input-left-pedding, 10px);
-                border: 1px solid #ccc;
-                border-radius: 4px;
-                font-size: 14px;
-            }
-        }
-    }
+ 
 
     .invalid {
         ::ng-deep cica-input {

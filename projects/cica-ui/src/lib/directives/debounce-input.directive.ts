@@ -2,13 +2,14 @@ import { Directive, effect, ElementRef, inject, input, output } from '@angular/c
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { debounceTime, distinctUntilChanged, fromEvent, map } from 'rxjs';
 import { InputComponent } from '../input/input.component';
-import { CICA_LIBRARY_CONFIG } from '../../public-api';
+import { CICA_INPUT_CONFIG_TOKEN, DEFAULT_INPUT_CONFIG } from '../types/config/cica-input.config';
 
 @Directive({
   selector: '[cicaDebounceInput]',
 })
 export class DebounceInputDirective {
-  readonly config = inject(CICA_LIBRARY_CONFIG);
+  protected readonly config =
+    inject(CICA_INPUT_CONFIG_TOKEN, { optional: true }) ?? DEFAULT_INPUT_CONFIG;
   debounceTime = input<number | undefined>();
   cicaDebounceInput = output<string>();
   private readonly el = inject(ElementRef<HTMLInputElement>, { optional: true });
@@ -19,10 +20,7 @@ export class DebounceInputDirective {
       : fromEvent<InputEvent>(this.el!.nativeElement, 'input').pipe(
           map((event) => (event.target as HTMLInputElement).value),
         )
-    ).pipe(
-      debounceTime(this.debounceTime() ?? this.config.input.debounceTime),
-      distinctUntilChanged(),
-    ),
+    ).pipe(debounceTime(this.debounceTime() ?? this.config.debounceTime), distinctUntilChanged()),
     { initialValue: this.input?.value() ?? this.el?.nativeElement.value ?? '' },
   );
 

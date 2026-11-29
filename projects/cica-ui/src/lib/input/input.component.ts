@@ -15,7 +15,7 @@ import { ClearButtonComponent } from '../clear-button/clear-button.component';
 import { DebounceInputDirective } from '../directives/debounce-input.directive';
 import { InputType } from '../types/form-config';
 import { FOCUS_INJECTOR, Focusable } from '../types/focusable';
-import { CICA_LIBRARY_CONFIG } from '../../public-api';
+import { CICA_INPUT_CONFIG_TOKEN, DEFAULT_INPUT_CONFIG } from '../types/config/cica-input.config';
 
 @Component({
   imports: [ClearButtonComponent, DebounceInputDirective],
@@ -27,7 +27,10 @@ import { CICA_LIBRARY_CONFIG } from '../../public-api';
 export class InputComponent
   implements FormValueControl<string | number | boolean | null>, Focusable
 {
-  label = input<string | undefined>();
+  protected readonly config =
+    inject(CICA_INPUT_CONFIG_TOKEN, { optional: true }) ?? DEFAULT_INPUT_CONFIG;
+  prefix = input<string | undefined>();
+  suffix = input<string | undefined>();
   placeholder = input<string | undefined>();
   value = model<string | number | boolean | null>(null);
   disabled = input<boolean>(false);
@@ -54,8 +57,6 @@ export class InputComponent
   maxValue = input<number | undefined>(undefined);
   inputElement = viewChild<ElementRef<HTMLInputElement>>('inputElement');
   textareaElement = viewChild<ElementRef<HTMLTextAreaElement>>('textareaElement');
-
-  readonly config = inject(CICA_LIBRARY_CONFIG);
 
   constructor() {
     effect(() => {
@@ -91,50 +92,4 @@ export class InputComponent
     this.value.set(value);
     this.inputInput.emit(event);
   }
-
-  // private applyMask(value: string): string {
-  //   if (!this.mask()) {
-  //     return value;
-  //   }
-  //   const raw = this.removeMask(value);
-  //   let result = '';
-  //   let rawIndex = 0;
-
-  //   for (const maskChar of this.mask()!) {
-  //     if (rawIndex >= raw.length) break;
-
-  //     const char = raw[rawIndex]!;
-
-  //     if (maskChar === '9') {
-  //       if (/\d/.test(char)) {
-  //         result += char;
-  //         rawIndex++;
-  //       } else {
-  //         rawIndex++;
-  //       }
-  //     } else if (maskChar === 'A') {
-  //       if (/[a-zA-Z]/.test(char)) {
-  //         result += char;
-  //         rawIndex++;
-  //       } else {
-  //         rawIndex++;
-  //       }
-  //     } else if (maskChar === '*') {
-  //       if (/[a-zA-Z0-9]/.test(char)) {
-  //         result += char;
-  //         rawIndex++;
-  //       } else {
-  //         rawIndex++;
-  //       }
-  //     } else {
-  //       result += maskChar;
-  //     }
-  //   }
-
-  //   return result;
-  // }
-
-  // private removeMask(value: string): string {
-  //   return value.replace(/[^a-zA-Z0-9]/g, '');
-  // }
 }

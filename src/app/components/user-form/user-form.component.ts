@@ -1,4 +1,4 @@
-import { Component, forwardRef, input, output, signal } from '@angular/core';
+import { Component, input, output, signal } from '@angular/core';
 import {
   Address,
   AddressFormComponent,
@@ -6,7 +6,6 @@ import {
 } from '../address-form/address-form.component';
 import { apply, form, FormRoot, minLength, required } from '@angular/forms/signals';
 import { Subject } from 'rxjs';
-import { SUBMIT_FORM_TOKEN, SubmitForm } from 'cica-ui';
 
 export type AddressFormInput = Omit<Address, 'id'>;
 
@@ -19,10 +18,9 @@ export interface AddressForm {
 @Component({
   selector: 'app-user-form',
   imports: [AddressFormComponent, FormRoot],
-  providers: [{ provide: SUBMIT_FORM_TOKEN, useClass: forwardRef(() => UserFormComponent) }],
   templateUrl: './user-form.component.html',
 })
-export class UserFormComponent implements SubmitForm<AddressForm, AddressForm> {
+export class UserFormComponent {
   initValue = input<AddressForm | null | undefined>(null);
   onSuccess: Subject<boolean> = new Subject();
   submitted = signal(false);

@@ -13,6 +13,8 @@
         @case ('input') {
         <cica-input 
             [cicaFirstFocus]="$index === 0"
+            [prefix]="value.prefix"
+            [suffix]="value.suffix"
            [formField]="$any(formTree)[item.key]" 
            [inputType]="value.inputType ?? 'text'"
            placeholder="{{value.placeholder ?? 'Enter '+(value.label | lowercase) }}"
@@ -41,6 +43,16 @@
            [displayWith]="value.displayWith"
            [filterFn]="value.filterFn"
            [clearable]="value.claearable ?? false"
+        />
+         }
+
+         @case ('radio') {
+        <cica-radio-group
+            [cicaFirstFocus]="$index === 0"
+            [radioGroupName]="item.key"
+            [formField]="$any(formTree)[item.key]" 
+            [direction]="value.direction ?? 'horizontal'"
+           [options]="value.options"
         />
         }
         @case ('select') {
@@ -71,6 +83,9 @@
      </div>
      </div>
    }
-   <ng-content select="[type='submit'], submit"></ng-content>
+   <div class="footer">
+      <ng-content select="[type='submit'], submit"></ng-content>
+   </div>
+
  </form>
 }
