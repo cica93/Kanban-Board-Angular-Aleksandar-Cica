@@ -1,3 +1,4 @@
+
 <ng-select
   [items]="(data$ | async) ?? items()"
   [compareWith]="compareWith()"
@@ -14,16 +15,17 @@
   [addTagText]="addTagText()"
   [clearAllText]="clearAllText()"
   [dropdownPosition]="dropdownPosition()"
-  [closeOnSelect]="!multiple()"
   [openOnEnter]="openOnEnter()"
   [maxSelectedItems]="maxSelectedItems()"
   [virtualScroll]="virtualScroll()"
-  [appendTo]="appendTo()"
   [readonly]="readonly()"
   [clearable]="clearable()"
   [multiple]="multiple()"
   [hideSelected]="hideSelected()"
   [editableSearchTerm]="editableSearchTerm()"
+  [closeOnSelect]="!multiple() && closeOnSelect()"
+  [appendTo]="appendTo()"
+  [clearOnBackspace]="true"
   (blur)="blur($event)"
   (focus)="focusEvent.emit($event)"
   (change)="change($event)"
@@ -39,43 +41,56 @@
       (iconClick)="clear($event)"
     />
   </ng-template>
+  <ng-template ng-option-tmp let-item="item" let-item$="item$">
+       <div class="option">
+        @if(multiple()){
+         <input type="checkbox"  [checked]="item$.selected">
+        }
+         <ng-template
+          [ngTemplateOutlet]="defaultTemplate" 
+          [ngTemplateOutletContext]="{ item: item }">
+         </ng-template>
+       </div>
+  </ng-template>
   <ng-template
     ng-multi-label-tmp
     let-items="items"
     let-clear="clear"
   >
-    @if (items.length > 2) {
-      @for (item of items | slice: 0 : 1; track $index) {
+    @if (items.length > maxVisibleItems()) {
+      @for (item of items | slice: 0 : maxVisibleItems() -1; track $index) {
         <ng-template
           [ngTemplateOutlet]="multiLabelTemplate"
           [ngTemplateOutletContext]="{ item: item, clear: clear }"
         >
         </ng-template>
       }
-      <div
-        (mouseenter)="mouseenterInPopover.next({ type: 'open', event: $event })"
-        (mouseleave)="mouseleavePopover.next()"
-        severity="secondary"
-        class="cursor-pointer"
-        value=""
-      >
-        +{{ items.length - 1 }}
+      <div class="ng-value" 
+            [cicaTooltip]="op"   
+            [tooltipPosition]="'top'"
+            (mouseenter)="mouseenterInPopover.next({ type: 'open', event: $event })"
+            [customTrigger]="true"
+            (mouseleave)="mouseleavePopover.next()">
+        <span class="ng-value-label">
+            +{{ items.length - maxVisibleItems() + 1 }}
+        </span>
       </div>
-      <div #op>
+      <ng-template #op>
         <div
-          class="flex flex-row flex-wrap w-20rem"
+          class="tooltip-content"
           (mouseenter)="mouseenterInPopover.next({ type: 'enter', event: $event })"
           (mouseleave)="mouseleavePopover.next()"
         >
-          @for (item of items | slice: 1 : items.length; track $index) {
-            <ng-template
-              [ngTemplateOutlet]="multiLabelTemplate"
-              [ngTemplateOutletContext]="{ item: item, clear: clear }"
-            >
-            </ng-template>
+          @for (item of items | slice: maxVisibleItems() -1 : items.length; track $index) {
+         
+                    <ng-template
+                    [ngTemplateOutlet]="multiLabelTemplate"
+                    [ngTemplateOutletContext]="{ item: item, clear: clear }"
+                  >
+                  </ng-template>
           }
         </div>
-      </div>
+      </ng-template>
     } @else {
       @for (item of items; track $index) {
         <ng-template
@@ -86,40 +101,23 @@
       }
     }
   </ng-template>
-  <ng-template
-    ng-label-tmp
-    let-item="item"
-    let-item$="item$"
-    let-index="index"
-    let-searchTerm="searchTerm"
-  >
-    <ng-template
-      [ngTemplateOutlet]="optionTemplate() ?? defaultTemplate"
-      [ngTemplateOutletContext]="{ item: item, searchTerm: searchTerm }"
-    >
-    </ng-template>
-  </ng-template>
+
   <ng-template
     #multiLabelTemplate
     let-item="item"
     let-clear="clear"
   >
-    <div severity="secondary">
-      <ng-template
-        [ngTemplateOutlet]="optionTemplate() || defaultTemplate"
-        [ngTemplateOutletContext]="{ item: item }"
-      >
-      </ng-template>
 
-      <i
-        class="pi pi-times close-icon cursor-pointer"
-        style="padding: 4px"
-        (click)="clear(item)"
-        (keydown.enter)="clear(item)"
-        tabindex="2"
-        >X</i
-      >
-    </div>
+  <div class="ng-value">
+   
+    <span class="ng-value-label">
+        <ng-template
+          [ngTemplateOutlet]="defaultTemplate" 
+          [ngTemplateOutletContext]="{ item: item }">
+         </ng-template>
+    </span>
+     <span (click)="clear(item)" role="button" tabindex="0" class="ng-value-icon left">×</span>
+  </div>
   </ng-template>
 </ng-select>
 

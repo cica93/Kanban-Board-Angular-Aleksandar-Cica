@@ -18,10 +18,10 @@
   </div>
   @let loading = tasksQuery.isLoading();
   @if (loading) {
-    <div
+    <!-- <div
       class="fixed top-50 left-50 align-items-center justify-content-center"
       style="z-index: 100"
-    ></div>
+    ></div> -->
   } @else {
     <cica-collections [items]="TASK_STATUSES">
       <ng-template

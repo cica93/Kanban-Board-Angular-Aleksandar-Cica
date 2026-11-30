@@ -1,4 +1,12 @@
-import { Directive, ElementRef, inject, input, output, Renderer2 } from '@angular/core';
+import {
+  Directive,
+  ElementRef,
+  EmbeddedViewRef,
+  inject,
+  input,
+  output,
+  Renderer2,
+} from '@angular/core';
 import { showTooltip } from './tooltip.directive';
 
 @Directive({
@@ -12,6 +20,7 @@ export class TextOverflowDirective {
   readonly position = input<'top' | 'right' | 'left' | 'bottom'>('top');
   readonly tooltipActivated = output<boolean>();
   private readonly el = inject(ElementRef<HTMLElement>);
+  private tooltipView?: EmbeddedViewRef<any> | null;
   private readonly renderer = inject(Renderer2);
   private tooltipElement: HTMLElement | null = null;
 
@@ -31,12 +40,17 @@ export class TextOverflowDirective {
           convertPxToNumber(getComputedStyle(parent).paddingLeft);
     }
     if (overflow) {
-      this.tooltipElement = showTooltip(
+      const { tooltipElement, tooltipView } = showTooltip(
         this.el.nativeElement,
-        (this.el.nativeElement as HTMLElement).textContent,
+        (this.el.nativeElement as HTMLElement).textContent ?? 'SS',
         this.position(),
         this.renderer,
-      ).tooltipElement;
+      );
+      this.tooltipElement = tooltipElement;
+      this.tooltipView = tooltipView;
+      requestAnimationFrame(() => {
+        this.renderer.addClass(this.tooltipElement, 'app-tooltip-visible');
+      });
     }
   }
 
@@ -46,15 +60,17 @@ export class TextOverflowDirective {
     }
 
     const tooltip = this.tooltipElement;
+    const tooltipView = this.tooltipView;
+    this.tooltipView = undefined;
 
     this.renderer.removeClass(tooltip, 'app-tooltip-visible');
 
     setTimeout(() => {
       this.renderer.removeChild(document.body, tooltip);
+      tooltipView?.destroy();
     }, 100);
 
     this.tooltipElement = null;
-    this.tooltipActivated.emit(false);
   }
 }
 

@@ -3,7 +3,7 @@
 
 .modal-overlay {
   position: fixed;
-  z-index: 20001;
+  z-index: 800;
   display: flex;
   align-items: center;
 
@@ -25,6 +25,7 @@
   &.modal-position-left {
     left: 0;
     right: auto;
+    justify-content: left;
     top: 50%;
     transform: translateY(-50%);
   }
@@ -33,6 +34,7 @@
   &.modal-position-right {
     left: auto;
     right: 0;
+    justify-content: right;
     top: 50%;
     transform: translateY(-50%);
   }
@@ -130,45 +132,6 @@
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-}
-
-.btn {
-  padding: vars.$space-xs vars.$space-m;
-  border: 1px solid transparent;
-  border-radius: 6px;
-
-  font-size: vars.$space-m;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.btn-secondary {
-  color: var(--sidebar-dark, colors.$dark-color);
-  background: var(--light, colors.$light-color);
-  border-color: var(--secondary-border-color, colors.$secondary-color);
-}
-
-.btn-secondary:hover {
-  background: var(--secondary-border-color-hover, colors.$secondary-color-hover);
-}
-
-.btn-danger {
-  color: var(--light, colors.$light-color);
-  background: var(--danger-color, colors.$danger-color);
-}
-
-.btn-danger:hover {
-  background: var(--danger-color-hover, colors.$danger-color-hover);
-}
-
-.btn-ok {
-  color: var(--light, colors.$light-color);
-  background: var(--sidebar-primary, colors.$primary-color);
-}
-
-.btn-ok:hover {
-  background: var(--sidebar-primary, colors.$primary-color-hover);
 }
 
 @media (max-width: 480px) {

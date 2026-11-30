@@ -36,6 +36,7 @@ export * from './lib/directives/fetch-data.directive';
 export * from './lib/directives/first-focus.directive';
 export * from './lib/directives/visibility-change-directive';
 export * from './lib/directives/component-creator.directive';
+export * from './lib/directives/text-overflow.directive';
 
 export * from './lib/autocomplete/autocomplete.component';
 export * from './lib/dropdown-panel/dropdown-panel.component';

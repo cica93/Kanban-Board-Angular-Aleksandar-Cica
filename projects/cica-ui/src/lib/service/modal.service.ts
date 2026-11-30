@@ -90,6 +90,8 @@ export class ModalService {
       config.formConfig,
       config.injector ?? this.injector,
       this.environmentInjector,
+      ((config.injector ?? this.injector).get(CICA_MODAL_CONFIG_TOKEN) ?? DEFAULT_MODAL_CONFIG)
+        .backdrop,
     );
 
     this.appRef.attachView(submitFormRef.hostView);
@@ -213,6 +215,7 @@ export function createSubmitForm<FORM extends object, INIT extends FORM = FORM>(
   formConfig: FormConfiguration<FORM>,
   elementInjector: Injector,
   environmentInjector: EnvironmentInjector,
+  closeNgSelectOnSelect?: boolean,
 ): ComponentRef<DynamicFormComponent<FORM, INIT>> {
   return createComponent<DynamicFormComponent<FORM, INIT>>(DynamicFormComponent, {
     elementInjector,
@@ -220,6 +223,7 @@ export function createSubmitForm<FORM extends object, INIT extends FORM = FORM>(
     bindings: [
       inputBinding('initValue', signal(initValue ? structuredClone(initValue) : initValue)),
       inputBinding('formConfig', signal(formConfig)),
+      inputBinding('closeNgSelectOnSelect', signal(closeNgSelectOnSelect ?? false)),
     ],
   });
 }

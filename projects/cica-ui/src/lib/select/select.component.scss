@@ -7,7 +7,7 @@
 
 cica-dropdown-panel {
   position: absolute;
-  z-index: 1000;
+  z-index: 850;
   top: 100%;
   left: 0;
   right: 0;
@@ -103,6 +103,15 @@ cica-dropdown-panel {
       border-color: #4778d5;
     }
   }
+}
+
+
+.tooltip-content {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 4px;
+  width: 20rem;
 }
 
 .select-all {

@@ -1,0 +1,70 @@
+@use './colors' as colors;
+@use './variables' as vars;
+
+.btn {
+  padding: vars.$space-xs vars.$space-m;
+  border: 1px solid transparent;
+  border-radius: vars.$space-xs;
+
+  font-size: vars.$space-m;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease;
+
+    &.btn-success {
+      background: colors.$success-bg-color;
+      color: colors.$success-color;
+    }
+
+    &.btn-primary {
+      background: var(--sidebar-primary, colors.$success-bg-color);
+      color: colors.$light-color;
+    }
+
+    &.btn-danger {
+      background: colors.$danger-bg-color;
+      color: colors.$danger-color;
+    }
+
+    &.btn-warning {
+      color: colors.$warning-color;
+      background: colors.$warning-bg-color;
+    }
+
+    &.btn-dark {
+      color: var(--light, colors.$light-color);
+      background: var(--dark, colors.$dark-color);
+    }
+
+    &.btn-light {
+      background: var(--light, colors.$light-color);
+      color: var(--dark, colors.$dark-color);
+    }
+
+    &.btn-lg {
+        padding: vars.$space-m vars.$space-lg;
+        font-size: vars.$space-lg;
+        border-radius: vars.$space-s;
+    }
+
+    &.btn-sm {
+        padding: vars.$space-xxs vars.$space-s;
+        font-size: vars.$space-s;
+        border-radius: vars.$space-xxs;
+    }
+
+    &.btn-xsm {
+        padding: vars.$space-xxxs vars.$space-xxs;
+        font-size: vars.$space-s;
+        border-radius: vars.$space-xxxs;
+    }
+
+    &.block {
+        width: 100%;
+    }
+
+    &.btn-disable {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}

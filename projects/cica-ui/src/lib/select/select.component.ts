@@ -35,10 +35,12 @@ import {
 import {
   DropdownPosition,
   NgClearButtonTemplateDirective,
+  NgMultiLabelTemplateDirective,
+  NgOptionTemplateDirective,
   NgSelectComponent,
 } from '@ng-select/ng-select';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { AsyncPipe, SlicePipe } from '@angular/common';
+import { AsyncPipe, NgTemplateOutlet, SlicePipe } from '@angular/common';
 import { TextOverflowDirective } from '../directives/text-overflow.directive';
 import { TooltipDirective } from '../directives/tooltip.directive';
 import { FormValueControl } from '@angular/forms/signals';
@@ -69,14 +71,16 @@ export interface EventResponse<T> {
   imports: [
     NgSelectComponent,
     AsyncPipe,
+    NgTemplateOutlet,
     TextOverflowDirective,
     ReactiveFormsModule,
     FormsModule,
     TooltipDirective,
     NgClearButtonTemplateDirective,
-    NgClearButtonTemplateDirective,
     ClearButtonComponent,
     SlicePipe,
+    NgOptionTemplateDirective,
+    NgMultiLabelTemplateDirective,
   ],
   templateUrl: './select.component.html',
   host: {
@@ -115,6 +119,7 @@ export class SelectComponent<T>
   readonly clearAllText = input('Clear All');
   readonly dropdownPosition = input<DropdownPosition>('auto');
   readonly appendTo = input('');
+  readonly maxVisibleItems = input(2);
   readonly closeOnSelect = input(true, { transform: booleanAttribute });
   readonly hideSelected = input(false, { transform: booleanAttribute });
   readonly searchOnServerSide = input(false, { transform: booleanAttribute });
@@ -162,6 +167,7 @@ export class SelectComponent<T>
     input<(inject: Injector, selectFilterParams: SelectFilterParams) => Observable<T[]>>();
 
   readonly limit = input(20);
+  tooltip = viewChild(TooltipDirective);
   data$!: Observable<T[]>;
   injector = inject(Injector);
   compareWith = input<(a: Record<string, unknown>, b: Record<string, unknown>) => boolean>(
@@ -180,7 +186,6 @@ export class SelectComponent<T>
   optionTooltipActivated = false;
   select = viewChild.required<NgSelectComponent>(NgSelectComponent);
   popover = null;
-  //popover = viewChild<Popover>(Popover);
 
   scroll$ = new Subject<{ scroll: boolean }>();
   hasMore = true;
@@ -242,7 +247,7 @@ export class SelectComponent<T>
       this.mouseenterInPopover.asObservable().pipe(
         tap((e) => {
           if (e.type === 'open') {
-            //  this.popover()?.show(e.event);
+            this.tooltip()?.show();
           }
         }),
         map((e) => e.type),
@@ -260,7 +265,7 @@ export class SelectComponent<T>
         distinctUntilChanged(),
         tap((a) => {
           if (a === 'leave') {
-            // this.popover()?.hide();
+            this.tooltip()?.hide();
           }
         }),
       )

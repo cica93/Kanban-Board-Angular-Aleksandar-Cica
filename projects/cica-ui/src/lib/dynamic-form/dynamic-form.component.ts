@@ -69,8 +69,8 @@ import { NumberInputComponent } from '../number-input/number-input.component';
     FirstFocusDirective,
     RadioGroupComponent,
     ComponentCretorDirective,
-    NumberInputComponent
-],
+    NumberInputComponent,
+  ],
   selector: 'cica-dynamic-form',
   styleUrl: './dynamic-form.component.scss',
   templateUrl: './dynamic-form.component.html',
@@ -82,6 +82,7 @@ export class DynamicFormComponent<FORM extends object, INIT extends FORM> implem
     inject(CICA_INPUT_CONFIG_TOKEN, { optional: true }) ?? DEFAULT_INPUT_CONFIG;
   formConfig = input.required<FormConfiguration<FORM>>();
   initValue = input.required<INIT>();
+  closeNgSelectOnSelect = input<boolean>();
   submitFunction = input<
     undefined | ((injector: Injector, formValue: FORM, initValue?: INIT) => Promise<any>)
   >();

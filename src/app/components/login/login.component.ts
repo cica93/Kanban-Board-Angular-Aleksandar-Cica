@@ -16,10 +16,9 @@ import { JwtUtils } from '@service/jwt.service';
   styleUrl: './login.component.scss',
 })
 export class LoginComponent {
-  protected model = signal<Pick<User, 'email' | 'password'> & { attempt: number }>({
+  protected model = signal<Pick<User, 'email' | 'password'>>({
     email: '',
     password: '',
-    attempt: 0,
   });
 
   email: InputConfiguration<LoginForm> = {

@@ -4,7 +4,7 @@
       @let value = item.value;
       <div class="col-{{ value.width ?? '12' }}">
         <div class="field">
-          <cica-form-field-wrapper
+          <cica-form-field-wrapper id="wrapper-{{item.key}}"
             [labelPosition]="value.labelPosition ?? 'top'"
             [labelWidth]="value.labelWidth"
             [labelAlignment]="value.labelAlignment ?? 'left'"
@@ -75,7 +75,9 @@
                   [searchOnServerSide]="value.searchOnServerSide"
                   [bindLabel]="value.bindLabel ?? ''"
                   [bindValue]="value.bindValue ?? ''"
+                  appendTo="form"
                   [searchable]="value.searchable ?? true"
+                  [closeOnSelect]="closeNgSelectOnSelect()"
                   [multiple]="value.multiple ?? false"
                   placeholder="{{ value.placeholder ?? 'Select ' + (value.label | lowercase) }}"
                   [clearable]="value.claearable ?? false"
