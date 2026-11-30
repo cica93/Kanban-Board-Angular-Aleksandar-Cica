@@ -1,18 +1,16 @@
-@let submitting = false;
 <div class="center-content">
   <h1>Login</h1>
   <cica-dynamic-form
     [formConfig]="formConfig"
     [submitFunction]="submitFunction"
     [initValue]="model()"
+    (submittingStatusChange)="submitting.set($event)"
   >
     <button
       type="submit"
-      [disabled]="submitting"
+      [disabled]="submitting()"
     >
-      {{ submitting ? 'Logging in...' : 'Login' }}
-
-      @if (submitting) {}
+        {{ submitting() ? 'Logging in...' : 'Login' }}    
     </button>
   </cica-dynamic-form>
   <!-- <div class="text-overflow-ellipsis" style="background-color: aqua; padding: 0 10px; width: 100px;">

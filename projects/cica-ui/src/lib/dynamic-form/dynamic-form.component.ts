@@ -44,7 +44,7 @@ import { SelectComponent } from '../select/select.component';
 import { AutocompleteComponent } from '../autocomplete/autocomplete.component';
 import { TimePickerComponent } from '../time-picker/time-picker.component';
 import { FirstFocusDirective } from '../directives/first-focus.directive';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { rxResource, takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
 import { RadioGroupComponent } from '../radio-group/radio-group.component';
 import { CICA_FORM_CONFIG_TOKEN } from '../types/config/cica-form.config';
@@ -87,6 +87,7 @@ export class DynamicFormComponent<FORM extends object, INIT extends FORM> implem
     undefined | ((injector: Injector, formValue: FORM, initValue?: INIT) => Promise<any>)
   >();
   onSubmitForm = output<FORM>();
+  submittingStatusChange = output<boolean>();
   private formModel = signal<FORM>({} as FORM);
   protected formTree?: FieldTree<FORM>;
   protected fieldNames = computed(() => Object.keys(this.formConfig()) as (keyof FORM)[]);
@@ -272,6 +273,9 @@ export class DynamicFormComponent<FORM extends object, INIT extends FORM> implem
           },
         },
       );
+      toObservable(this.formTree()!.submitting)
+        .pipe(takeUntilDestroyed())
+        .subscribe((submitting) => this.submittingStatusChange.emit(submitting));
     });
   }
 

@@ -2,6 +2,7 @@
 @use './tooltip';
 @use './input.scss';
 @use './buttons.scss';
+@use './loader.scss';
 @import '@ng-select/ng-select/themes/default.theme.css';
 
 cica-accordion > cica-accordion-item:first-child > .accordion-item {
