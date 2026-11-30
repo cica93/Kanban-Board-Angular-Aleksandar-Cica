@@ -1,11 +1,12 @@
-import { Observable } from "rxjs";
-import { SelectFilterParams } from "../select/select.component";
+import { Observable } from 'rxjs';
+import { SelectFilterParams } from '../select/select.component';
 import { Injector } from '@angular/core';
 import { PathKind, SchemaPath, SchemaPathRules, SchemaPathTree } from '@angular/forms/signals';
-import { ValidatorConfig } from "./validator-config";
+import { ValidatorConfig } from './validator-config';
 import { RadioOption } from '../radio-group/radio-group.component';
 
 export type InputType = 'text' | 'number' | 'password' | 'checkbox' | 'textarea';
+export type NumberType = 'number' | 'range';
 export type SelectionType = 'range' | 'single';
 export type DateType = 'date' | 'string';
 
@@ -25,7 +26,7 @@ type Control<FORM> =
       path: SchemaPathTree<FORM, PathKind.Root>,
     ) => boolean);
 
-export interface BaseConfiguration<FORM = object> {
+export interface BaseConfiguration<FORM extends object = object> {
   placeholder?: string;
   label?: string;
   labelWidth?: string;
@@ -35,22 +36,29 @@ export interface BaseConfiguration<FORM = object> {
   readOnly?: Control<FORM>;
   disabled?: Control<FORM>;
   hidden?: Control<FORM>;
-  validators?: ValidatorConfig[];
+  validators?: ValidatorConfig<FORM>[];
   width?: '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12';
 }
 
-export interface InputConfiguration<FORM = object> extends BaseConfiguration<FORM> {
+export interface InputConfiguration<FORM extends object = object> extends BaseConfiguration<FORM> {
   type: 'input';
   suffix?: string;
   prefix?: string;
-  minValue?: number;
-  maxValue?: number;
   minLength?: number;
   maxLength?: number;
   inputType?: InputType;
 }
 
-export interface DateConfiguration<FORM = object> extends BaseConfiguration<FORM> {
+export interface NumberInputConfiguration<
+  FORM extends object = object,
+> extends BaseConfiguration<FORM> {
+  type: 'number';
+  suffix?: string;
+  prefix?: string;
+  inputType?: NumberType;
+}
+
+export interface DateConfiguration<FORM extends object = object> extends BaseConfiguration<FORM> {
   type: 'date';
   selectionType?: SelectionType;
   dateType?: DateType;
@@ -60,7 +68,7 @@ export interface DateConfiguration<FORM = object> extends BaseConfiguration<FORM
   minDate?: Date | string | null;
 }
 
-export interface SelectConfiguration<FORM = object> extends BaseConfiguration<FORM> {
+export interface SelectConfiguration<FORM extends object = object> extends BaseConfiguration<FORM> {
   type: 'select';
   options?: any[];
   searchable?: boolean;
@@ -77,14 +85,16 @@ export interface SelectConfiguration<FORM = object> extends BaseConfiguration<FO
   dataFunction?: (injector: Injector, selectFilterParams: SelectFilterParams) => Observable<any[]>;
 }
 
-export interface TimePickreConfiguration<FORM = object> extends BaseConfiguration<FORM> {
+export interface TimePickreConfiguration<
+  FORM extends object = object,
+> extends BaseConfiguration<FORM> {
   type: 'time';
   showSeconds?: boolean;
   minuteStep?: number;
 }
 
 export interface RadioGroupConfiguration<
-  FORM = object,
+  FORM extends object = object,
   T = string,
 > extends BaseConfiguration<FORM> {
   type: 'radio';
@@ -92,7 +102,10 @@ export interface RadioGroupConfiguration<
   options: RadioOption<T>[];
 }
 
-export interface AutocompleteConfiguration<FORM = object, T = any> extends BaseConfiguration<FORM> {
+export interface AutocompleteConfiguration<
+  FORM extends object = object,
+  T = any,
+> extends BaseConfiguration<FORM> {
   type: 'autocomplete';
   options: T[];
   maxHight?: string;
@@ -100,13 +113,20 @@ export interface AutocompleteConfiguration<FORM = object, T = any> extends BaseC
   filterFn: (option: T, query: string) => boolean;
 }
 
+export interface CustomForm<FORM extends object = object> extends BaseConfiguration<FORM> {
+  type: 'customForm';
+  formKey: string;
+  inputs: Record<string, any>;
+}
+
 export type FormConfiguration<FORM extends object = object> = {
   [K in keyof FORM]:
     | AutocompleteConfiguration<FORM>
     | InputConfiguration<FORM>
+    | NumberInputConfiguration<FORM>
     | DateConfiguration<FORM>
     | SelectConfiguration<FORM>
     | TimePickreConfiguration<FORM>
-    | RadioGroupConfiguration<FORM>;
+    | RadioGroupConfiguration<FORM>
+    | CustomForm<FORM>;
 };
-

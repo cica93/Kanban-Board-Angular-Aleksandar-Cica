@@ -1,4 +1,14 @@
-import { Component, computed, effect, forwardRef, input, model, output, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  forwardRef,
+  input,
+  model,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { InputComponent } from '../input/input.component';
 import { ClickOutsideDirective } from '../directives/click-outside.directive';
 import { FormValueControl } from '@angular/forms/signals';
@@ -14,17 +24,23 @@ import { TimePickerComponent } from '../time-picker/time-picker.component';
   providers: [{ provide: FOCUS_INJECTOR, useExisting: forwardRef(() => DatepickerComponent) }],
 })
 export class DatepickerComponent
-  implements Focusable, FormValueControl<Date | string | null | Date[] | string[]> {
+  implements Focusable, FormValueControl<Date | string | null | Date[] | string[]>
+{
   constructor() {
     effect(() => {
       const value = this.value();
       if (
         (value && !this.inclideTime() && this.selectionType() === 'single') ||
-        (value && !this.inclideTime() && this.selectionType() === 'range' && isArray(value) && value[0] && value[1])
+        (value &&
+          !this.inclideTime() &&
+          this.selectionType() === 'range' &&
+          isArray(value) &&
+          value[0] &&
+          value[1])
       ) {
         this.isOpen.set(false);
       }
-    })
+    });
   }
   input = viewChild.required<InputComponent>(InputComponent);
   inclideTime = input(false);
@@ -155,7 +171,7 @@ export class DatepickerComponent
       }
     } else {
       if (this.inclideTime()) {
-         this.setHoursAndMinutes(date);
+        this.setHoursAndMinutes(date);
       }
       this.value.set(this.getFormatedDate(date));
     }
@@ -227,8 +243,8 @@ export class DatepickerComponent
   }
 
   setTime(time: string | null | undefined): void {
-    if (!time || time.split(":").length != 2) {
-      return
+    if (!time || time.split(':').length != 2) {
+      return;
     }
     this.value.update((value) => {
       if (isArray(value)) {
@@ -289,12 +305,11 @@ export function isString(obj: unknown): obj is string {
 }
 
 export function isDate(obj: unknown): obj is Date {
-  return obj instanceof Date
+  return obj instanceof Date;
 }
 
-
 export function isArray(obj: unknown): obj is Array<unknown> {
-  return !!obj && Array.isArray(obj)
+  return !!obj && Array.isArray(obj);
 }
 
 export function formatDate(date: Date, includeTime?: boolean): string {
@@ -341,7 +356,4 @@ function parseDate(value: string, format: string): Date | null {
   }
 
   return new Date(year, month - 1, day);
-
 }
-
-

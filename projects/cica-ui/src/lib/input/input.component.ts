@@ -10,7 +10,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { FormValueControl, ValidationError } from '@angular/forms/signals';
+import { FormValueControl } from '@angular/forms/signals';
 import { ClearButtonComponent } from '../clear-button/clear-button.component';
 import { DebounceInputDirective } from '../directives/debounce-input.directive';
 import { InputType } from '../types/form-config';
@@ -20,7 +20,6 @@ import { CICA_INPUT_CONFIG_TOKEN, DEFAULT_INPUT_CONFIG } from '../types/config/c
 @Component({
   imports: [ClearButtonComponent, DebounceInputDirective],
   selector: 'cica-input',
-  styleUrl: './input.component.scss',
   templateUrl: './input.component.html',
   providers: [{ provide: FOCUS_INJECTOR, useExisting: forwardRef(() => InputComponent) }],
 })
@@ -37,7 +36,6 @@ export class InputComponent
   invalid = input<boolean>(false);
   touched = input<boolean>(false);
   readonly = input<boolean>(false);
-  maxlength = input<number | undefined>();
   clearable = input<boolean>(false);
   showTogglePassword = input<boolean>(true);
   inputType = input<InputType>('text');
@@ -52,9 +50,6 @@ export class InputComponent
   minLength = input<number>();
   maxLength = input<number | undefined>();
   private initFocus = signal<boolean>(false);
-  errors = input<readonly ValidationError.WithOptionalFieldTree[]>([]);
-  minValue = input<number | undefined>(undefined);
-  maxValue = input<number | undefined>(undefined);
   inputElement = viewChild<ElementRef<HTMLInputElement>>('inputElement');
   textareaElement = viewChild<ElementRef<HTMLTextAreaElement>>('textareaElement');
 

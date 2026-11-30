@@ -1,25 +1,25 @@
 @use '../../variables' as vars;
 
 :host {
-    height: 100%;
-    form {
-        display: flex;
-        flex-direction: row;
-        flex-wrap: wrap;
+  height: 100%;
+  form {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
 
-        @for $i from 1 through 12 {
-            .col-#{$i} {
-                width: calc(100% / 12 * #{$i});
-            }
-        }
+    @for $i from 1 through 12 {
+      .col-#{$i} {
+        width: calc(100% / 12 * #{$i});
+      }
     }
+  }
 
-    .field {
-        margin: vars.$space-xs;
-    }
+  .field {
+    margin: vars.$space-xs;
+  }
 
-    .footer {
-        padding: 0 vars.$space-xs;
-        width: 100%;
-    }
+  .footer {
+    padding: 0 vars.$space-xs;
+    width: 100%;
+  }
 }

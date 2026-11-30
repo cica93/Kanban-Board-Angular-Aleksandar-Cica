@@ -2,39 +2,39 @@
 @use './../../colors' as colors;
 
 :host {
-    .dropdown-container {
-        display: flex;
-        flex-direction: column;
-        border-radius: vars.$space-xxs;
-    }
-    
-    .width-full {
-      width: 100%;
-    }
+  .dropdown-container {
+    display: flex;
+    flex-direction: column;
+    border-radius: vars.$space-xxs;
+  }
 
-    .options {
-        overflow-y: auto;
-        margin: 0;
-        padding: vars.$space-xxs 0;
-        list-style: none;
-        background: colors.$secondary-color-hover;
-        border: 1px solid colors.$secondary-color;
-      
-        box-shadow: 0 vars.$space-xxs vars.$space-s rgb(0 0 0 / 10%);
+  .width-full {
+    width: 100%;
+  }
 
-        li {
-            padding: vars.$space-xs vars.$space-s;
-            font-size: 14px;
-            cursor: pointer;
+  .options {
+    overflow-y: auto;
+    margin: 0;
+    padding: vars.$space-xxs 0;
+    list-style: none;
+    background: colors.$secondary-color-hover;
+    border: 1px solid colors.$secondary-color;
 
-        &:hover,
-        &.active {
-            background: colors.$secondary-color;
-        }
-        &.disabled {
-            opacity: 0.6;
-            pointer-events: none;
-        }
+    box-shadow: 0 vars.$space-xxs vars.$space-s rgb(0 0 0 / 10%);
+
+    li {
+      padding: vars.$space-xs vars.$space-s;
+      font-size: 14px;
+      cursor: pointer;
+
+      &:hover,
+      &.active {
+        background: colors.$secondary-color;
+      }
+      &.disabled {
+        opacity: 0.6;
+        pointer-events: none;
+      }
     }
   }
 }

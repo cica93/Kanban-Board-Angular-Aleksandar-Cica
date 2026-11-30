@@ -3,7 +3,6 @@ import { AccordionItemComponent } from './accordion-item/accordion-item.componen
 import { outputToObservable } from '@angular/core/rxjs-interop';
 import { map, merge } from 'rxjs';
 
-
 @Component({
   selector: 'cica-accordion',
   imports: [],

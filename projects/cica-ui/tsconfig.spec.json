@@ -8,12 +8,11 @@
     "outDir": "../../out-tsc/spec",
     "declaration": true,
     "typeRoots": ["../../node_modules/@types", "../../node_modules", "../../src/types"],
-    "types": [
-      "vitest/globals"
-    ]
+    "types": ["vitest/globals"]
   },
   "include": [
     "src/**/*.d.ts",
-    "src/**/*.spec.ts"
-, "../../src/app/components/sidebar/sidebar.component.spec.ts"  ]
+    "src/**/*.spec.ts",
+    "../../src/app/components/sidebar/sidebar.component.spec.ts"
+  ]
 }

@@ -1,12 +1,13 @@
 import { Component, Injector, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
-import { JwtUtils } from '@service/jwt.service';
+
 import { User } from '@service/user.service';
 import { DynamicFormComponent, InputConfiguration } from 'cica-ui';
 import { LoginForm, passwordErrorMessage } from './log.types';
 import { LoginService } from '@service/login.service';
 import { Router } from '@angular/router';
 import { SecurityService } from '@service/security.service';
+import { firstValueFrom } from 'rxjs';
+import { JwtUtils } from '@service/jwt.service';
 
 @Component({
   selector: 'app-login',
@@ -15,9 +16,10 @@ import { SecurityService } from '@service/security.service';
   styleUrl: './login.component.scss',
 })
 export class LoginComponent {
-  protected model = signal<Pick<User, 'email' | 'password'>>({
+  protected model = signal<Pick<User, 'email' | 'password'> & { attempt: number }>({
     email: '',
     password: '',
+    attempt: 0,
   });
 
   email: InputConfiguration<LoginForm> = {
@@ -39,11 +41,11 @@ export class LoginComponent {
     placeholder: 'Enter password',
     label: 'Password',
     validators: [
-      { type: 'required', message: 'Email is required' },
+      { type: 'required', message: 'Password is required' },
       {
         type: 'custom',
-        callbackFunction: (value) => {
-          const message = passwordErrorMessage(value as string);
+        callbackFunction: (path, valueOf) => {
+          const message = passwordErrorMessage(valueOf(path.password));
           if (message) {
             return { message, kind: 'wrong-format' };
           }

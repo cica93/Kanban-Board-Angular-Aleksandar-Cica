@@ -63,7 +63,7 @@
 
 :host-context(.sidebar.sidebar-size-sm.sidebar-position-left) {
   .nav-item .dropdown-menu {
-   position: absolute;
+    position: absolute;
     width: 200px;
     height: auto !important;
     overflow: visible;
@@ -78,7 +78,8 @@
     display: block;
   }
 
-  :host:hover > .dropdown-menu:has(.no-content), .nav-link.dropdown-link.no-content  {
+  :host:hover > .dropdown-menu:has(.no-content),
+  .nav-link.dropdown-link.no-content {
     display: none;
   }
 
@@ -105,7 +106,6 @@
   .dropdown-menu .nav-item .nav-link {
     justify-content: start;
   }
-
 
   .dropdown-menu .nav-item .dropdown-title {
     display: block;
@@ -174,7 +174,6 @@
     border-bottom: vars.$space-xxxs solid var(--sidebar-primary, colors.$primary-color);
   }
 
-
   .nav-item.dropdown-container:hover > .dropdown-menu {
     display: block;
     height: auto;
@@ -207,7 +206,6 @@
 }
 
 :host-context(.sidebar.sidebar-position-left) {
-
   .nav-item:has(.dropdown-menu a.active) {
     border-left: vars.$space-xxs solid var(--sidebar-primary, colors.$primary-color);
   }
@@ -235,7 +233,6 @@
 
 :host-context(.sidebar.sidebar-size-md.sidebar-position-left:hover),
 :host-context(.sidebar.sidebar-size-lg.sidebar-position-left) {
-
   .dropdown-menu {
     height: 0;
     overflow: hidden;

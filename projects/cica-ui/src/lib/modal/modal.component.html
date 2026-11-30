@@ -1,45 +1,68 @@
-
-<div class="modal-overlay modal-position-{{modalOptions().modalPosition}}" 
-[class.backdrop]="modalOptions().backdrop"
+<div
+  class="modal-overlay modal-position-{{ modalOptions().modalPosition }}"
+  [class.backdrop]="modalOptions().backdrop"
 >
-  <div class="confirm-modal"  
-  [style.width]="modalOptions().width"
-  [class.full-h]="modalOptions().fullHeight" 
-  (cicaClickOutside)="ousideClick()">
+  <div
+    class="confirm-modal"
+    [style.width]="modalOptions().width"
+    [class.full-h]="modalOptions().fullHeight"
+    (cicaClickOutside)="ousideClick()"
+  >
     <div class="modal-header">
-      @if(modalOptions().showWarningIcon){
-      <div class="modal-icon">
-        <svg viewBox="0 0 24 24" width="24" height="24"
-             fill="none" stroke="currentColor"
-             stroke-width="2" stroke-linecap="round">
-          <path d="M12 9v4m0 4h.01" />
-          <path d="M10.3 3.9 1.8 18.5a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
-        </svg>
-      </div>
-    }
-      <h3><span >{{modalOptions().headerText}}</span>
-        <span (click)="onModalAction('CLOSE')" class="close-icon-wrapper"><svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <path d="M18 6 6 18" />
-      <path d="m6 6 12 12" />
-    </svg>
+      @if (modalOptions().showWarningIcon) {
+        <div class="modal-icon">
+          <svg
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <path d="M12 9v4m0 4h.01" />
+            <path
+              d="M10.3 3.9 1.8 18.5a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"
+            />
+          </svg>
+        </div>
+      }
+      <h3>
+        <span>{{ modalOptions().headerText }}</span>
+        <span
+          (click)="onModalAction('CLOSE')"
+          class="close-icon-wrapper"
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
         </span>
       </h3>
     </div>
-  <ng-content />
-  <div class="modal-actions">
-      <button class="btn btn-secondary" (click)="onModalAction('CANCEL')">{{ modalOptions().cancelLabel}}</button>
-      <button class="btn btn-ok" (click)="onModalAction('OK')">{{ modalOptions().confirmLabel }}</button>
+    <ng-content />
+    <div class="modal-actions">
+      <button
+        class="btn btn-secondary"
+        (click)="onModalAction('CANCEL')"
+      >
+        {{ modalOptions().cancelLabel }}
+      </button>
+      <button
+        class="btn btn-ok"
+        (click)="onModalAction('OK')"
+      >
+        {{ modalOptions().confirmLabel }}
+      </button>
     </div>
   </div>
 </div>
-

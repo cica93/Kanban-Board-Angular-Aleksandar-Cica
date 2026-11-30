@@ -9,6 +9,8 @@ import { FormField } from '@angular/forms/signals';
   host: {
     '[class.hidden]': 'hidden()',
     '[class.disabled]': 'disabled()',
+    '[class.invalid]': 'invalid()',
+    '[class.touched]': 'touched()',
   },
 })
 export class FormFieldWrapperComponent<T> {

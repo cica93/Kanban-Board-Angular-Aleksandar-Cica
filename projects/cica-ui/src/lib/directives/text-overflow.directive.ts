@@ -41,17 +41,17 @@ export class TextOverflowDirective {
   }
 
   onmouseleave(): void {
-      if (!this.tooltipElement) {
-        return;
-      }
+    if (!this.tooltipElement) {
+      return;
+    }
 
-      const tooltip = this.tooltipElement;
+    const tooltip = this.tooltipElement;
 
-      this.renderer.removeClass(tooltip, 'app-tooltip-visible');
+    this.renderer.removeClass(tooltip, 'app-tooltip-visible');
 
-      setTimeout(() => {
-        this.renderer.removeChild(document.body, tooltip);
-      }, 100);
+    setTimeout(() => {
+      this.renderer.removeChild(document.body, tooltip);
+    }, 100);
 
     this.tooltipElement = null;
     this.tooltipActivated.emit(false);

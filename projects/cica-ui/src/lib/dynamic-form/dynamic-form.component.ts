@@ -11,6 +11,7 @@ import {
   signal,
 } from '@angular/core';
 import {
+  apply,
   disabled,
   email,
   FieldTree,
@@ -46,6 +47,10 @@ import { FirstFocusDirective } from '../directives/first-focus.directive';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
 import { RadioGroupComponent } from '../radio-group/radio-group.component';
+import { CICA_FORM_CONFIG_TOKEN } from '../types/config/cica-form.config';
+import { ComponentCretorDirective } from '../directives/component-creator.directive';
+import { CICA_INPUT_CONFIG_TOKEN, DEFAULT_INPUT_CONFIG } from '../types/config/cica-input.config';
+import { NumberInputComponent } from '../number-input/number-input.component';
 
 @Component({
   imports: [
@@ -63,13 +68,18 @@ import { RadioGroupComponent } from '../radio-group/radio-group.component';
     LowerCasePipe,
     FirstFocusDirective,
     RadioGroupComponent,
-  ],
+    ComponentCretorDirective,
+    NumberInputComponent
+],
   selector: 'cica-dynamic-form',
   styleUrl: './dynamic-form.component.scss',
   templateUrl: './dynamic-form.component.html',
 })
 export class DynamicFormComponent<FORM extends object, INIT extends FORM> implements OnInit {
   protected readonly originalOrder = () => 0;
+  protected readonly customFormConfig = inject(CICA_FORM_CONFIG_TOKEN, { optional: true }) ?? {};
+  protected readonly customInputConfig =
+    inject(CICA_INPUT_CONFIG_TOKEN, { optional: true }) ?? DEFAULT_INPUT_CONFIG;
   formConfig = input.required<FormConfiguration<FORM>>();
   initValue = input.required<INIT>();
   submitFunction = input<
@@ -207,12 +217,15 @@ export class DynamicFormComponent<FORM extends object, INIT extends FORM> implem
                   });
                   break;
                 case 'custom':
-                  validate(field, ({ value }) => validator.callbackFunction(value()));
+                  validate(field, ({ valueOf }) => validator.callbackFunction(path, valueOf));
+                  break;
+                case 'schema':
+                  apply(field, validator.callbackFunction());
                   break;
                 case 'async':
                   validateAsync(field, {
                     params: ({ value }) => value(),
-                    debounce: field.debounce ?? 300,
+                    debounce: field.debounce ?? this.customInputConfig.debounceTime,
                     factory: () => {
                       return rxResource({
                         stream: () => {

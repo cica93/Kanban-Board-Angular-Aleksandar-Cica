@@ -2,7 +2,8 @@
   <cica-badge
     slot="cardTitle"
     [type]="taskSeverityClass()"
-    >{{ task().taskPriority }}</cica-badge>
+    >{{ task().taskPriority }}</cica-badge
+  >
   <ng-content slot="conrent">
     <p>{{ task().description }}</p>
     <div class="avatar">
@@ -14,7 +15,7 @@
             [cicaTooltip]="user.fullName"
             [size]="'sm'"
             [tooltipPosition]="'top'"
-          >{{user.fullName | slice: 0:1}}
+            >{{ user.fullName | slice: 0 : 1 }}
           </cica-avatar>
         }
         @let length = users.length;
@@ -23,9 +24,12 @@
         }
       </cica-avatar-group>
 
-      <cica-menu-button [(isOpen)]="isOpen" [position]="'right'" [listItems]="listItems()">
+      <cica-menu-button
+        [(isOpen)]="isOpen"
+        [position]="'right'"
+        [listItems]="listItems()"
+      >
       </cica-menu-button>
     </div>
   </ng-content>
 </cica-card>
-

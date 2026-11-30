@@ -1,6 +1,6 @@
-import { Component, effect, input } from '@angular/core';
-import { FieldTree, FormField, required, schema } from '@angular/forms/signals';
-import { FirstFocusDirective, InputComponent } from 'cica-ui';
+import { Component, input } from '@angular/core';
+import { FieldTree, FormField, required, Schema, schema } from '@angular/forms/signals';
+import { FirstFocusDirective, InputComponent, FormFieldWrapperComponent } from 'cica-ui';
 
 export interface Address {
   id: number;
@@ -11,31 +11,15 @@ export interface Address {
 
 @Component({
   selector: 'app-address-form',
-  imports: [FirstFocusDirective, FormField, InputComponent],
+  imports: [FirstFocusDirective, FormField, InputComponent, FormFieldWrapperComponent],
   templateUrl: './address-form.component.html',
 })
 export class AddressFormComponent {
-  addressFields = input.required<FieldTree<Omit<Address, 'id'>>>();
-
-  submitted = input(false);
-
-  constructor() {
-    effect(() => {
-      if (this.submitted()) {
-        this.markFieldsDirty();
-      }
-    });
-  }
-
-  private markFieldsDirty() {
-    const fields = this.addressFields();
-    fields.street().markAsDirty();
-    fields.city().markAsDirty();
-    fields.zipCode().markAsDirty();
-  }
+  formFields = input.required<FieldTree<Omit<Address, 'id'>>>();
+  header = input<string>('');
 }
 
-export function addressSchema() {
+export function addressSchema(): Schema<Omit<Address, 'id'>> {
   return schema<Omit<Address, 'id'>>((path) => {
     required(path.street, { message: 'Street is required' });
     required(path.city, { message: 'City is required' });

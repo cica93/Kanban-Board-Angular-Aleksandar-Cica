@@ -8,7 +8,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "format:html": "prettier --write \"src/**/*.html\"",
-    "format": "prettier --write \"src/**/*.{ts,html,scss,css,json}\"",
+    "format": "prettier --write \"{src,projects}/**/*.{ts,html,scss,css,json}\"",
     "clean-install": "rm -rf node_modules package-lock.json && npm install"
   },
   "private": true,

@@ -10,22 +10,27 @@
     [class.dropdown-toggle]="hasChildren"
   >
     <ng-content select=".link-icon" />
-    <span class="nav-label"  [class.no-content]="!labelTemplate() && !label()">
+    <span
+      class="nav-label"
+      [class.no-content]="!labelTemplate() && !label()"
+    >
       @if (labelTemplate(); as template) {
-    <ng-container
-      [ngTemplateOutlet]="template"
-    />
-  } @else {
-    {{label()}}
-  }
+        <ng-container [ngTemplateOutlet]="template" />
+      } @else {
+        {{ label() }}
+      }
     </span>
     @if (hasChildren) {
       <span class="dropdown-icon">
-
-<svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24" fill="currentColor">
-  <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/>
-</svg>
-
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          height="24"
+          viewBox="0 0 24 24"
+          width="24"
+          fill="currentColor"
+        >
+          <path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" />
+        </svg>
       </span>
     }
   </a>
@@ -40,7 +45,7 @@
             [routerLink]="childLink.url()"
             routerLinkActive="active"
             class="nav-link dropdown-link"
-            >
+          >
             <ng-template [ngTemplateOutlet]="childLink.templateRef"></ng-template
           ></a>
         </div>
@@ -51,12 +56,13 @@
             routerLinkActive="active"
             class="nav-link dropdown-link"
             [class.no-content]="!labelTemplate() && !label()"
-            >@if (labelTemplate(); as template) {
+          >
+            @if (labelTemplate(); as template) {
               <ng-container [ngTemplateOutlet]="template" />
             } @else {
               {{ label() }}
-            }</a
-          >
+            }
+          </a>
         </div>
       }
     </div>

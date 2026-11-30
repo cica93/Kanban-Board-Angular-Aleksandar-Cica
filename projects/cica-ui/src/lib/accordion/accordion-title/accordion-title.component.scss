@@ -8,7 +8,7 @@
   list-style: none;
   cursor: pointer;
   transition: background-color 0.2s ease;
-  :host-context(.expanded){
+  :host-context(.expanded) {
     color: #0c63e4;
   }
 }

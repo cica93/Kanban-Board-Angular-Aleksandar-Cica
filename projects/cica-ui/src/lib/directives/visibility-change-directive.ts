@@ -3,7 +3,6 @@ import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { combineLatest } from 'rxjs';
 import { CssSize } from './become-visible-directive';
 
-
 @Directive({
   selector: '[cicaVisiblilityChange]',
 })

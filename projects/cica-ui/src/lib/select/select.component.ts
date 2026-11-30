@@ -43,8 +43,7 @@ import { TextOverflowDirective } from '../directives/text-overflow.directive';
 import { TooltipDirective } from '../directives/tooltip.directive';
 import { FormValueControl } from '@angular/forms/signals';
 import { ClearButtonComponent } from '../clear-button/clear-button.component';
-import {  FOCUS_INJECTOR, Focusable } from '../types/focusable';
-
+import { FOCUS_INJECTOR, Focusable } from '../types/focusable';
 
 export interface FetchEvent {
   event: EventType;
@@ -207,9 +206,7 @@ export class SelectComponent<T>
           startWith(''),
           map((e) => e ?? ''),
           filter((keyword) => {
-            return (
-              keyword.length >= this.minTermLength() 
-            );
+            return keyword.length >= this.minTermLength();
           }),
           tap((keyword) => {
             if (this.select().isOpen()) {

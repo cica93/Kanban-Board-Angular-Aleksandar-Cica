@@ -1,9 +1,9 @@
-@use  '../../variables' as vars;
+@use '../../variables' as vars;
 @use '../../colors' as colors;
 
 .radio-group {
   display: flex;
-gap: vars.$space-m;
+  gap: vars.$space-m;
 }
 
 .radio-group-horizontal {
@@ -48,7 +48,7 @@ gap: vars.$space-m;
 }
 
 .radio-option input:checked + .radio-custom {
-  border-color: var(--primary-color, colors.$primary-color-hover);;
+  border-color: var(--primary-color, colors.$primary-color-hover);
 }
 
 .radio-option input:checked + .radio-custom::after {
@@ -56,12 +56,12 @@ gap: vars.$space-m;
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--primary-color, colors.$primary-color-hover);;
+  background: var(--primary-color, colors.$primary-color-hover);
 }
 
 .radio-option input:focus-visible + .radio-custom {
   outline: vars.$space-xxxs solid #93c5fd;
-  outline-offset: vars.$space-xxxs ;
+  outline-offset: vars.$space-xxxs;
 }
 
 .radio-option-disabled {

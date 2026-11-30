@@ -1,24 +1,36 @@
-
-<div class="datepicker" (cicaClickOutside)="isOpen.set(false)">
-  <cica-input 
+<div
+  class="datepicker"
+  (cicaClickOutside)="isOpen.set(false)"
+>
+  <cica-input
     [readonly]="readonly()"
     (inputInput)="setDate($event)"
     [disabled]="disabled()"
     [value]="valueAsString()"
     [clearable]="clearable()"
     (inputClick)="open()"
-    [placeholder]="placeholder()">
+    [placeholder]="placeholder()"
+  >
   </cica-input>
 
   @if (isOpen()) {
     <div class="calendar">
-
       <div class="calendar-header">
-        <button type="button" (click)="previousMonth()">‹</button>
+        <button
+          type="button"
+          (click)="previousMonth()"
+        >
+          ‹
+        </button>
 
         <span>{{ monthYear() }}</span>
 
-        <button type="button" (click)="nextMonth()">›</button>
+        <button
+          type="button"
+          (click)="nextMonth()"
+        >
+          ›
+        </button>
       </div>
 
       <div class="calendar-grid">
@@ -41,22 +53,26 @@
       </div>
 
       <div class="calendar-footer">
-        @if(inclideTime()){
-        <cica-time-picker 
-          style="max-width: 150px;"
-          [minuteStep]="minuteStep()"
-          [readonly]="readonly()"
-          [value]="timeValue()"
-          [dropdownPosition]="'top'"
-          (valueChange)="setTime($event)"
+        @if (inclideTime()) {
+          <cica-time-picker
+            style="max-width: 150px"
+            [minuteStep]="minuteStep()"
+            [readonly]="readonly()"
+            [value]="timeValue()"
+            [dropdownPosition]="'top'"
+            (valueChange)="setTime($event)"
           >
-        </cica-time-picker>
-        }  
-        @if(selectionType()!=='range'){
-          <button type="button" (click)="today()">{{inclideTime() ? 'Now' : 'Today'}}</button>
+          </cica-time-picker>
+        }
+        @if (selectionType() !== 'range') {
+          <button
+            type="button"
+            (click)="today()"
+          >
+            {{ inclideTime() ? 'Now' : 'Today' }}
+          </button>
         }
       </div>
     </div>
   }
 </div>
-

@@ -24,7 +24,8 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { GlobalErrorHandler } from '@service/error.handler.service';
 import { provideTanStackQuery, QueryClient } from '@tanstack/angular-query-experimental';
 import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
-import { provideCicaModalConfig } from 'cica-ui';
+import { provideCicaFormConfig, provideCicaModalConfig } from 'cica-ui';
+import { AddressFormComponent } from '@components/address-form/address-form.component';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -52,6 +53,9 @@ export const appConfig: ApplicationConfig = {
     ),
     provideCicaModalConfig({
       width: '600px',
+    }),
+    provideCicaFormConfig({
+      address: AddressFormComponent,
     }),
     Title,
     { provide: TitleStrategy, useClass: KanbanTitle },

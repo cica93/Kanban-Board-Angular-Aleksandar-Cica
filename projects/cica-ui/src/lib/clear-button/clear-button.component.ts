@@ -4,8 +4,10 @@ import { Component, output } from '@angular/core';
   imports: [],
   selector: 'cica-clear-button',
   styleUrl: './clear-button.component.scss',
-  template: `
-  <span class="close-icon-wrapper" (click)="iconClick.emit($event)"> 
+  template: ` <span
+    class="close-icon-wrapper"
+    (click)="iconClick.emit($event)"
+  >
     <svg
       xmlns="http://www.w3.org/2000/svg"
       width="18"
@@ -19,8 +21,8 @@ import { Component, output } from '@angular/core';
     >
       <path d="M18 6 6 18" />
       <path d="m6 6 12 12" />
-    </svg> 
-</span>`,
+    </svg>
+  </span>`,
 })
 export class ClearButtonComponent {
   iconClick = output<PointerEvent>();

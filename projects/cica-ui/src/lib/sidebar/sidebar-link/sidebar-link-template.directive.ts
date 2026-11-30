@@ -1,8 +1,8 @@
 import { Directive, TemplateRef, input, inject } from '@angular/core';
 
 interface TemplateContext {
-    url: string;
-    label?: string;
+  url: string;
+  label?: string;
 }
 
 @Directive({

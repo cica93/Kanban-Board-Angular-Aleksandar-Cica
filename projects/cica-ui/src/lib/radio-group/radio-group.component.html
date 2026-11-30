@@ -1,4 +1,3 @@
-
 <div
   class="radio-group"
   [class.radio-group-horizontal]="direction() === 'horizontal'"
@@ -6,13 +5,11 @@
   [attr.aria-disabled]="disabled()"
   role="radiogroup"
 >
-
   @for (option of options(); track option.value) {
     <label
       class="radio-option"
-      [class.radio-option-disabled]="
-        disabled() || option.disabled
-      "
+      [class.row-reverse]="labelPosition() === 'before'"
+      [class.radio-option-disabled]="disabled() || option.disabled"
     >
       <input
         type="radio"

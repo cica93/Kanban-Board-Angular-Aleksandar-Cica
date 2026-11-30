@@ -26,7 +26,7 @@ export class TooltipDirective implements OnDestroy {
   tooltipPosition = input<'top' | 'bottom' | 'left' | 'right'>('top');
   tooltipDisabled = input<boolean>(false);
 
-  private tooltipElement: HTMLElement | null  = null;
+  private tooltipElement: HTMLElement | null = null;
   private tooltipView?: EmbeddedViewRef<any> | null;
   private showTimeout?: ReturnType<typeof setTimeout>;
   private hideTimeout?: ReturnType<typeof setTimeout>;
@@ -162,7 +162,7 @@ export function showTooltip(
   const tooltipElement = renderer.createElement('div') as HTMLElement;
   if (typeof tooltip === 'string') {
     renderer.setProperty(tooltipElement, 'textContent', tooltip);
-  } else if(viewContainerRef) {
+  } else if (viewContainerRef) {
     renderer.addClass(tooltipElement, 'app-tooltip-interactive');
     tooltipView = viewContainerRef.createEmbeddedView(tooltip as TemplateRef<any>);
     tooltipView.detectChanges();
@@ -183,7 +183,7 @@ export function positionTooltip(
   host: HTMLElement,
   tooltip: HTMLElement,
   preferredPosition: 'top' | 'bottom' | 'left' | 'right',
-  renderer: Renderer2
+  renderer: Renderer2,
 ): void {
   const viewportWidth = document.documentElement.clientWidth;
   const viewportHeight = document.documentElement.clientHeight;

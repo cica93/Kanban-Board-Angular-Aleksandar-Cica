@@ -6,14 +6,14 @@
 }
 
 cica-dropdown-panel {
-    position: absolute;
-    z-index: 1000;
-    top: 100%;
-    left: 0;
-    right: 0;
-    & .hidden {
-      display: none;
-    }
+  position: absolute;
+  z-index: 1000;
+  top: 100%;
+  left: 0;
+  right: 0;
+  & .hidden {
+    display: none;
+  }
 }
 
 .multi-select {
@@ -87,8 +87,6 @@ cica-dropdown-panel {
     transform: rotate(180deg);
   }
 }
-
-
 
 .search-container {
   padding: 8px;

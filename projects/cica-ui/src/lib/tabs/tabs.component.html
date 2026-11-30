@@ -1,30 +1,35 @@
 <div class="tabs">
-    <div class="tab-header">
-    @for(tab of tabs(); track $index){
-        <div class="tab" 
-        [class.active]="$index === activeTab()" 
-        [class.disabled]="tab.disabled()" 
-        (click)="selectTab($index)">
-            @if(tab.header()){
-            <ng-container [ngTemplateOutlet]="tab.header()"></ng-container>
-            } @else {
-                {{tab.label()}}
-            }
-        </div>
+  <div class="tab-header">
+    @for (tab of tabs(); track $index) {
+      <div
+        class="tab"
+        [class.active]="$index === activeTab()"
+        [class.disabled]="tab.disabled()"
+        (click)="selectTab($index)"
+      >
+        @if (tab.header()) {
+          <ng-container [ngTemplateOutlet]="tab.header()"></ng-container>
+        } @else {
+          {{ tab.label() }}
+        }
+      </div>
     }
-    </div>
-    @if(loadTabsStrategy() === 'lazy'){
+  </div>
+  @if (loadTabsStrategy() === 'lazy') {
     <div class="tab-content active">
-        @let content = tabs()[activeTab()]?.content();
-        @if (content) {
-         <ng-container [ngTemplateOutlet]="content!"></ng-container>
-        }
+      @let content = tabs()[activeTab()]?.content();
+      @if (content) {
+        <ng-container [ngTemplateOutlet]="content!"></ng-container>
+      }
     </div>
-    } @else {
-        @for (item of tabs(); track $index) {
-            <div class="tab-content" [class.active]="$index === activeTab()">
-                <ng-container [ngTemplateOutlet]="item.content()"></ng-container>
-            </div>
-        }
+  } @else {
+    @for (item of tabs(); track $index) {
+      <div
+        class="tab-content"
+        [class.active]="$index === activeTab()"
+      >
+        <ng-container [ngTemplateOutlet]="item.content()"></ng-container>
+      </div>
     }
+  }
 </div>

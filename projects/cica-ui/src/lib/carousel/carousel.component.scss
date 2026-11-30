@@ -1,4 +1,5 @@
 @use './../../variables' as vars;
+@use './../../colors' as colors;
 
 :host {
   display: block;
@@ -12,7 +13,7 @@
   justify-content: center;
   overflow: hidden;
   width: 100%;
-  gap:  vars.$space-s;
+  gap: vars.$space-s;
 }
 
 .carousel-viewport {
@@ -26,13 +27,11 @@
   will-change: transform;
 }
 
-
-
 .carousel-item {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  border-radius:  vars.$space-s;
+  border-radius: vars.$space-s;
 
   img {
     display: block;
@@ -57,15 +56,15 @@
   border: none;
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.6);
-  color: white;
+  color: colors.$light-color;
   cursor: pointer;
 
   &.previous {
-    left: 12px;
+    left: vars.$space-s;
   }
 
   &.next {
-    right: 12px;
+    right: vars.$space-s;
   }
 
   &:hover {
@@ -86,11 +85,11 @@
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: #ccc;
+  background: colors.$secondary-color;
   cursor: pointer;
 
   &.active {
-    background: #333;
+    background: colors.$gray-color;
     transform: scale(1.3);
   }
 }

@@ -1,4 +1,4 @@
-import { Observable } from "rxjs";
+import { Observable } from 'rxjs';
 
 declare const __brand: unique symbol;
 type Branded<T, BRAND> = T & { [__brand]: BRAND };

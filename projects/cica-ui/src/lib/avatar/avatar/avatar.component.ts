@@ -11,9 +11,7 @@ export type AvatarShape = 'circle' | 'square';
       [class]="[size(), shape(), status() ? 'has-status' : '']"
     >
       @if (src()) {
-        <img
-          [src]="src()"
-        />
+        <img [src]="src()" />
       } @else {
         <span class="initials"><ng-content /></span>
       }
@@ -33,5 +31,4 @@ export class AvatarComponent {
   size = input<AvatarSize>('md');
   shape = input<AvatarShape>('circle');
   status = input<'online' | 'offline' | 'busy' | null>(null);
-
 }

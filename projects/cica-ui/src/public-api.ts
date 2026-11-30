@@ -6,6 +6,7 @@ export * from './lib/sidebar/sidebar-link/sidebar-link-template.directive';
 export * from './lib/sidebar/sidebar-link/sidebar-link.component';
 export * from './lib/sidebar/sidebar-wrapper/sidebar-wrapper.component';
 export * from './lib/input/input.component';
+export * from './lib/number-input/number-input.component';
 export * from './lib/modal/modal.component';
 export * from './lib/card/card.component';
 export * from './lib/menu-button/menu-button.component';
@@ -34,6 +35,7 @@ export * from './lib/directives/become-visible-directive';
 export * from './lib/directives/fetch-data.directive';
 export * from './lib/directives/first-focus.directive';
 export * from './lib/directives/visibility-change-directive';
+export * from './lib/directives/component-creator.directive';
 
 export * from './lib/autocomplete/autocomplete.component';
 export * from './lib/dropdown-panel/dropdown-panel.component';
@@ -49,5 +51,6 @@ export * from './lib/types/form-config';
 export * from './lib/types/validator-config';
 
 export * from './lib/types/config/cica-input.config';
+export * from './lib/types/config/cica-form.config';
 export * from './lib/types/config/modal-options';
 export * from './lib/types/config/cica-library-provider';

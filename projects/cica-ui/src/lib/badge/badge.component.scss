@@ -15,34 +15,33 @@
     white-space: nowrap;
 
     &.success {
-        background: colors.$success-bg-color;
-        color: colors.$success-color;
+      background: colors.$success-bg-color;
+      color: colors.$success-color;
     }
 
     &.info {
-        background: colors.$primary-text-color;
-        color: colors.$primary-color;
+      background: colors.$primary-text-color;
+      color: colors.$primary-color;
     }
 
     &.danger {
-        background: colors.$danger-bg-color;
-        color: colors.$danger-color;
+      background: colors.$danger-bg-color;
+      color: colors.$danger-color;
     }
 
     &.warning {
-        color: colors.$warning-color;
-        background: colors.$warning-bg-color;
+      color: colors.$warning-color;
+      background: colors.$warning-bg-color;
     }
 
     &.dark {
-        color: var(--light, colors.$light-color);
-        background: var(--dark, colors.$dark-color);
+      color: var(--light, colors.$light-color);
+      background: var(--dark, colors.$dark-color);
     }
 
     &.light {
-        background: var(--light, colors.$light-color);
-        color: var(--dark, colors.$dark-color);
+      background: var(--light, colors.$light-color);
+      color: var(--dark, colors.$dark-color);
     }
   }
-
 }

@@ -1,4 +1,4 @@
-import { InjectionToken } from "@angular/core";
+import { InjectionToken } from '@angular/core';
 
 export interface CicaInputConfig {
   showClearButton: boolean;
@@ -10,13 +10,13 @@ export interface CicaInputConfig {
 }
 
 export const DEFAULT_INPUT_CONFIG: CicaInputConfig = {
-    showClearButton: false,
-    debounceTime: 300,
-    maxLenght: 100,
-    maxTextAreaLength: 100,
-    minNumberValue: 0,
-    maxNumberValue: 999999999
-}
+  showClearButton: false,
+  debounceTime: 300,
+  maxLenght: 100,
+  maxTextAreaLength: 100,
+  minNumberValue: 0,
+  maxNumberValue: 999999999,
+};
 
 export const CICA_INPUT_CONFIG_TOKEN = new InjectionToken<CicaInputConfig>('CICA_INPUT_CONFIG', {
   providedIn: 'root',

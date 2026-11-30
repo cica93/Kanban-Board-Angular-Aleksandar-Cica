@@ -34,9 +34,10 @@
   (scrollToEnd)="onScroll()"
 >
   <ng-template ng-clearbutton-tmp>
-    <cica-clear-button [cicaTooltip]="'Clear'"
+    <cica-clear-button
+      [cicaTooltip]="'Clear'"
       (iconClick)="clear($event)"
-     />
+    />
   </ng-template>
   <ng-template
     ng-multi-label-tmp
@@ -57,7 +58,9 @@
         severity="secondary"
         class="cursor-pointer"
         value=""
-      >+{{ items.length - 1 }}</div>
+      >
+        +{{ items.length - 1 }}
+      </div>
       <div #op>
         <div
           class="flex flex-row flex-wrap w-20rem"
@@ -96,27 +99,28 @@
     >
     </ng-template>
   </ng-template>
-<ng-template
-  #multiLabelTemplate
-  let-item="item"
-  let-clear="clear"
->
-  <div severity="secondary">
+  <ng-template
+    #multiLabelTemplate
+    let-item="item"
+    let-clear="clear"
+  >
+    <div severity="secondary">
+      <ng-template
+        [ngTemplateOutlet]="optionTemplate() || defaultTemplate"
+        [ngTemplateOutletContext]="{ item: item }"
+      >
+      </ng-template>
 
-    <ng-template
-      [ngTemplateOutlet]="optionTemplate() || defaultTemplate"
-      [ngTemplateOutletContext]="{ item: item }"
-    >
-    </ng-template>
-  
-    <i
-      class="pi pi-times close-icon cursor-pointer" style="padding: 4px;"
-      (click)="clear(item)"
-      (keydown.enter)="clear(item)"
-      tabindex="2"
-    >X</i>
-  </div>
-</ng-template>
+      <i
+        class="pi pi-times close-icon cursor-pointer"
+        style="padding: 4px"
+        (click)="clear(item)"
+        (keydown.enter)="clear(item)"
+        tabindex="2"
+        >X</i
+      >
+    </div>
+  </ng-template>
 </ng-select>
 
 <ng-template
@@ -128,12 +132,11 @@
     cicaTextOverflow
     position="right"
     (mouseenter)="optionHover($event)"
-  >   @if(bindLabel()){
+  >
+    @if (bindLabel()) {
       {{ item[bindLabel()] }}
-  } @else {
-     {{item}}
-  }
-   
+    } @else {
+      {{ item }}
+    }
   </span>
-
 </ng-template>

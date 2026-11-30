@@ -112,7 +112,8 @@
     }
   }
 
-  .sidebar.sidebar-size-sm.sidebar-position-left, .sidebar.sidebar-position-top  {
+  .sidebar.sidebar-size-sm.sidebar-position-left,
+  .sidebar.sidebar-position-top {
     .nav-list.primary-nav {
       overflow: visible;
     }
@@ -137,4 +138,3 @@
     }
   }
 }
-

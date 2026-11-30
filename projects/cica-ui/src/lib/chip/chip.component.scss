@@ -1,21 +1,21 @@
 :host {
-    .chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 4px 7px;
-        border-radius: 4px;
-        background: #e8efff;
-        color: #315bb5;
-    }
-    
-    .remove-chip {
-        border: none;
-        background: transparent;
-        cursor: pointer;
-        font-size: 17px;
-        line-height: 1;
-        color: inherit;
-        padding: 0;
-    }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 7px;
+    border-radius: 4px;
+    background: #e8efff;
+    color: #315bb5;
+  }
+
+  .remove-chip {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 17px;
+    line-height: 1;
+    color: inherit;
+    padding: 0;
+  }
 }

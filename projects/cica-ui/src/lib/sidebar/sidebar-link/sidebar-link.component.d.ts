@@ -3,8 +3,8 @@ import { RouterLinkActive } from '@angular/router';
 import { Subject } from 'rxjs';
 import { SidebarLinkTemplateDirective } from './sidebar-link-template.directive';
 export interface SidebarChildLink {
-    url: string;
-    label?: string;
+  url: string;
+  label?: string;
 }
 export declare class SidebarLinkComponent {
   url: import('@angular/core').InputSignal<string | undefined>;

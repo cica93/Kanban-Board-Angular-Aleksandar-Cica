@@ -6,60 +6,58 @@
       [placeholder]="'Search'"
       [autoFocus]="true"
     />
-    <app-crud-buttons 
+    <app-crud-buttons
       class="cursor-pointer"
       (createClicked)="createTask()"
-      [showCreateButton]="true" 
-      [showDeleteButton]="false" 
+      [showCreateButton]="true"
+      [showDeleteButton]="false"
       [createText]="'Create Task'"
-      [showEditButton]="false" 
-      [entity]="'task'" />
+      [showEditButton]="false"
+      [entity]="'task'"
+    />
   </div>
   @let loading = tasksQuery.isLoading();
   @if (loading) {
     <div
       class="fixed top-50 left-50 align-items-center justify-content-center"
       style="z-index: 100"
-    >
-    </div>
+    ></div>
   } @else {
-      <cica-collections [items]="TASK_STATUSES">
-        <ng-template
-          #itemTemplate
-          let-item="item"
-          let-index="index"
+    <cica-collections [items]="TASK_STATUSES">
+      <ng-template
+        #itemTemplate
+        let-item="item"
+        let-index="index"
+      >
+        @let tasksByStatus = tasks()[index]?.tasks ?? [];
+        <h2 class="text-center">
+          {{ item }}
+        </h2>
+        <cica-collections
+          [items]="tasksByStatus"
+          [columns]="1"
         >
-          @let tasksByStatus = tasks()[index]?.tasks ?? [];
-          <h2 class="text-center">
-            {{ item }}
-          </h2>
-          <cica-collections
-              [items]="tasksByStatus"
-              [columns]="1"
-            >
-            <ng-template
-                #itemTemplate
-                let-item="item"
-              >
-                 <app-task-card
-                  cdkDrag
-                  cdkDragBoundary="#main-container"
-                  [cdkDragData]="item"
-                  [task]="item"
-                  (onEdit)="editTask(item)"
-                  (onDelete)="deleteTask(item)"
-                />
-            </ng-template>
-            
-          </cica-collections>
-        </ng-template> 
-      </cica-collections>
-    }
-      <div
-        (cicaBecomeVisible)="loadMore()"
-        [threshold]="0.5"
-        style="visibility: hidden; transform: translateY(-40px); z-index: 100"
-      ></div>
+          <ng-template
+            #itemTemplate
+            let-item="item"
+          >
+            <app-task-card
+              cdkDrag
+              cdkDragBoundary="#main-container"
+              [cdkDragData]="item"
+              [task]="item"
+              (onEdit)="editTask(item)"
+              (onDelete)="deleteTask(item)"
+            />
+          </ng-template>
+        </cica-collections>
+      </ng-template>
+    </cica-collections>
+  }
+  <div
+    (cicaBecomeVisible)="loadMore()"
+    [threshold]="0.5"
+    style="visibility: hidden; transform: translateY(-40px); z-index: 100"
+  ></div>
   <cica-scroll-top />
 </div>
-  

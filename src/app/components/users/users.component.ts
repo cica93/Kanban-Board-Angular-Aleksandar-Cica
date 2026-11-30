@@ -25,7 +25,6 @@ import { map } from 'rxjs';
           sortColumn: string,
           direction: string,
         ) => {
-          console.log(filter);
           return userService
             .getUsers(filter, limit, offset, sortColumn, direction)
             .pipe(map(({ content }) => content));

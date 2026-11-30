@@ -67,7 +67,9 @@ export class ToastService {
 
     if (duration > 0) {
       t.style.setProperty('--toast-duration', duration + 'ms');
-      t.querySelector('.toast-progress')!.addEventListener('animationend', () => this.dismiss(duration, t));
+      t.querySelector('.toast-progress')!.addEventListener('animationend', () =>
+        this.dismiss(duration, t),
+      );
     } else {
       t.classList.add('is-sticky');
     }

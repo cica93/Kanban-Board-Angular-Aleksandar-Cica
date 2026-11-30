@@ -1,19 +1,28 @@
-
- @let streetFiled = addressFields().street;
-<cica-input 
+<div class="addres-contetnt">
+  <h4>{{ header() }}</h4>
+  @let streetFiled = formFields().street;
+  <cica-form-field-wrapper label="street">
+    <cica-input
+      [formField]="streetFiled"
+      [placeholder]="'Enter street'"
       [cicaFirstFocus]="true"
       [attr.id]="'street'"
-      [label]="'Street'"
-      [formField]="streetFiled" />
-@let zipCodeFiled = addressFields().zipCode;
-<cica-input
+    />
+  </cica-form-field-wrapper>
+  <cica-form-field-wrapper label="Zip code">
+    @let zipCodeFiled = formFields().zipCode;
+    <cica-input
       [attr.id]="'zip-code'"
-      [label]="'Zip Code'"
+      [placeholder]="'Enter zipcode'"
       [formField]="zipCodeFiled"
     />
-     @let cityFiled = addressFields().city;
-<cica-input
-      [attr.id]="'city'"
-      [label]="'City'"
+  </cica-form-field-wrapper>
+  @let cityFiled = formFields().city;
+  <cica-form-field-wrapper label="City">
+    <cica-input
       [formField]="cityFiled"
+      [attr.id]="'city'"
+      [placeholder]="'Enter city'"
     />
+  </cica-form-field-wrapper>
+</div>
