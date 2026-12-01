@@ -88,8 +88,9 @@ export class DynamicFormComponent<FORM extends object, INIT extends FORM> implem
   >();
   onSubmitForm = output<FORM>();
   submittingStatusChange = output<boolean>();
+  onFormValueChange = output<FORM>();
   private formModel = signal<FORM>({} as FORM);
-  protected formTree?: FieldTree<FORM>;
+  formTree?: FieldTree<FORM>;
   protected fieldNames = computed(() => Object.keys(this.formConfig()) as (keyof FORM)[]);
   private readonly injector = inject(Injector);
 
@@ -97,6 +98,10 @@ export class DynamicFormComponent<FORM extends object, INIT extends FORM> implem
     effect(() => {
       const initialValue = this.initValue();
       this.formModel.set(initialValue);
+    });
+
+    effect(() => {
+      this.onFormValueChange.emit(this.formModel());
     });
   }
 
@@ -210,11 +215,6 @@ export class DynamicFormComponent<FORM extends object, INIT extends FORM> implem
                   break;
                 case 'max':
                   max(field, validator.value, {
-                    message: validator.message,
-                  });
-                  break;
-                case 'pattern':
-                  pattern(field, validator.value, {
                     message: validator.message,
                   });
                   break;

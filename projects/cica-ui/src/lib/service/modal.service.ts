@@ -68,11 +68,6 @@ export class ModalService {
       projectableNodes: [config.nodes],
     });
     this.openModalSubject.next(componentRef);
-    componentRef.instance.action.subscribe((modalAction) => {
-      if (modalAction !== 'OK') {
-        this.close(componentRef);
-      }
-    });
     return componentRef;
   }
 

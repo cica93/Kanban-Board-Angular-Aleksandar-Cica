@@ -75,7 +75,7 @@
                   [searchOnServerSide]="value.searchOnServerSide"
                   [bindLabel]="value.bindLabel ?? ''"
                   [bindValue]="value.bindValue ?? ''"
-                  appendTo="form"
+                  [appendTo]="value.appendTo ?? 'body'"
                   [searchable]="value.searchable ?? true"
                   [closeOnSelect]="closeNgSelectOnSelect()"
                   [multiple]="value.multiple ?? false"
@@ -108,7 +108,7 @@
       </div>
     }
     <div class="footer">
-      <ng-content select="[type='submit'], submit"></ng-content>
+      <ng-content select="[type='submit'], [submit]"></ng-content>
     </div>
   </form>
 }

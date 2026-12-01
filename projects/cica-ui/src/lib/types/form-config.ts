@@ -75,6 +75,7 @@ export interface SelectConfiguration<FORM extends object = object> extends BaseC
   multiple?: boolean;
   bindLabel?: string;
   bindValue?: string;
+  appendTo?: string;
   minTermLength?: number;
   maxSelectedItems?: number;
   searchOnServerSide?: boolean;

@@ -36,6 +36,7 @@ export const taskStatus: SelectConfiguration<TaskForm> = {
   validators: [{ type: 'required', message: 'status is requreid' }],
   type: 'select',
   options: [...TASK_STATUSES],
+  appendTo: 'form',
   multiple: false,
 };
 
@@ -44,6 +45,7 @@ export const taskPriority: SelectConfiguration<TaskForm> = {
   validators: [{ type: 'required', message: 'priority is requreid' }],
   type: 'select',
   options: [...TASK_PRIORITIES],
+  appendTo: 'form',
   multiple: false,
 };
 
@@ -53,6 +55,7 @@ export const users: SelectConfiguration<TaskForm> = {
   type: 'select',
   options: [],
   searchOnServerSide: true,
+  appendTo: 'form',
   multiple: true,
   bindLabel: 'fullName',
   dataFunction: (injector: Injector, selectFilterParams: SelectFilterParams) =>

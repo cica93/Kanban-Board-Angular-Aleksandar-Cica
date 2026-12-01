@@ -1,4 +1,4 @@
-import { Component, contentChildren, effect, input } from '@angular/core';
+import { Component, contentChildren, effect, input, output } from '@angular/core';
 import { AccordionItemComponent } from './accordion-item/accordion-item.component';
 import { outputToObservable } from '@angular/core/rxjs-interop';
 import { map, merge } from 'rxjs';
@@ -12,6 +12,7 @@ export class AccordionComponent {
   private items = contentChildren(AccordionItemComponent);
   multiple = input(false);
   initiallyOpen = input<number[] | number>([]);
+  itemOpened = output<number>();
 
   constructor() {
     effect(() => {
@@ -34,14 +35,17 @@ export class AccordionComponent {
           outputToObservable(item.toggle).pipe(map(() => ({ item, index }))),
         ),
       ).subscribe(({ item, index }) => {
+        const isOpening = !item.expanded();
+
         if (this.multiple()) {
-          item.expanded.update((value) => !value);
-          return;
+          item.expanded.set(isOpening);
+        } else {
+          items.forEach((element, i) => {
+            element.expanded.set(i === index && isOpening);
+          });
         }
 
-        items.forEach((element, i) => {
-          element.expanded.set(i === index ? !item.expanded() : false);
-        });
+        if (isOpening) this.itemOpened.emit(index);
       });
 
       onCleanup(() => subscription.unsubscribe());

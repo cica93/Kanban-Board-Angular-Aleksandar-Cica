@@ -8,7 +8,7 @@ import { SecurityService } from '@service/security.service';
 import { SocketService } from '@service/socket.service';
 
 import { SidebarComponent } from '@components/sidebar/sidebar.component';
-import { ModalService, ToastService } from 'cica-ui';
+import { ToastService } from 'cica-ui';
 
 @Component({
   selector: 'app-root',
@@ -23,12 +23,10 @@ export class AppComponent implements OnInit {
   private readonly toastService = inject(ToastService);
   private readonly socket = inject(SocketService);
   private readonly messageHandlerService = inject(MessageHandlerService);
-  private readonly me = inject(ModalService);
   public showDialog = signal(false);
   protected modalHeader = signal('');
 
   ngOnInit(): void {
-    this.me.modalCount$.subscribe(console.log);
     this.user$ = this.securityService.user$.asObservable().pipe(
       tap((user) => {
         this.socket.connect(user);
