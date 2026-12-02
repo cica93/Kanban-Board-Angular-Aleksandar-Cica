@@ -120,14 +120,16 @@ export interface CustomForm<FORM extends object = object> extends BaseConfigurat
   inputs: Record<string, any>;
 }
 
+export type FieldConfiguration<FORM extends object = object> =
+  | AutocompleteConfiguration<FORM>
+  | InputConfiguration<FORM>
+  | NumberInputConfiguration<FORM>
+  | DateConfiguration<FORM>
+  | SelectConfiguration<FORM>
+  | TimePickreConfiguration<FORM>
+  | RadioGroupConfiguration<FORM>
+  | CustomForm<FORM>;
+
 export type FormConfiguration<FORM extends object = object> = {
-  [K in keyof FORM]:
-    | AutocompleteConfiguration<FORM>
-    | InputConfiguration<FORM>
-    | NumberInputConfiguration<FORM>
-    | DateConfiguration<FORM>
-    | SelectConfiguration<FORM>
-    | TimePickreConfiguration<FORM>
-    | RadioGroupConfiguration<FORM>
-    | CustomForm<FORM>;
+  [K in keyof FORM]: FieldConfiguration<FORM>;
 };

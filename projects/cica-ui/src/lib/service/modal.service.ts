@@ -74,7 +74,7 @@ export class ModalService {
   openEditModal<FORM extends object, INIT extends FORM = FORM>(config: {
     injector?: Injector;
     formConfig: FormConfiguration<FORM>;
-    initValue: INIT;
+    initValue?: INIT | null;
     modalOptions: Partial<ModalOptions>;
   }): {
     componentRef: ComponentRef<ModalComponent>;
@@ -206,7 +206,7 @@ export function closeModal(
 }
 
 export function createSubmitForm<FORM extends object, INIT extends FORM = FORM>(
-  initValue: INIT,
+  initValue: INIT | null | undefined,
   formConfig: FormConfiguration<FORM>,
   elementInjector: Injector,
   environmentInjector: EnvironmentInjector,

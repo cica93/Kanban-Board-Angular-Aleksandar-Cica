@@ -17,7 +17,7 @@
     }
 
     &.btn-primary {
-      background: var(--sidebar-primary, colors.$success-bg-color);
+      background: var(--sidebar-primary, colors.$primary-color-hover);
       color: colors.$light-color;
     }
 

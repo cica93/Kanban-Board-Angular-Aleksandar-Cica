@@ -81,7 +81,7 @@ export class DynamicFormComponent<FORM extends object, INIT extends FORM> implem
   protected readonly customInputConfig =
     inject(CICA_INPUT_CONFIG_TOKEN, { optional: true }) ?? DEFAULT_INPUT_CONFIG;
   formConfig = input.required<FormConfiguration<FORM>>();
-  initValue = input.required<INIT>();
+  initValue = input.required<INIT | null | undefined>();
   closeNgSelectOnSelect = input<boolean>();
   submitFunction = input<
     undefined | ((injector: Injector, formValue: FORM, initValue?: INIT) => Promise<any>)
@@ -97,7 +97,15 @@ export class DynamicFormComponent<FORM extends object, INIT extends FORM> implem
   constructor() {
     effect(() => {
       const initialValue = this.initValue();
-      this.formModel.set(initialValue);
+      if (initialValue) {
+        this.formModel.set(initialValue);
+      } else {
+        this.formModel.set(
+          Object.entries(this.formConfig()).reduce((acc, curr) => {
+            return { ...acc, [curr[0]]: null };
+          }, {}) as FORM,
+        );
+      }
     });
 
     effect(() => {

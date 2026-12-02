@@ -16,7 +16,7 @@ export interface ModalOptions {
 
 export const DEFAULT_MODAL_CONFIG: ModalOptions = {
   cancelLabel: 'Cancel',
-  confirmLabel: 'Congirm',
+  confirmLabel: 'Confirm',
   width: '450px',
   headerText: 'Header',
   fullHeight: false,
