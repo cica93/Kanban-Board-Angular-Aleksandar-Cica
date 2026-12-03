@@ -27,6 +27,7 @@ export interface SidebarChildLink {
 })
 export class SidebarLinkComponent {
   url = input<string | undefined>();
+  exactMatch = input<boolean>(true);
   label = input<string | undefined>();
   linkClick = output<void>();
   links$ = viewChildren(RouterLinkActive);

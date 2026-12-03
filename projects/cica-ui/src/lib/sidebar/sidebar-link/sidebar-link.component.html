@@ -54,6 +54,7 @@
           <a
             [routerLink]="url()"
             routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: exactMatch() }"
             class="nav-link dropdown-link"
             [class.no-content]="!labelTemplate() && !label()"
           >

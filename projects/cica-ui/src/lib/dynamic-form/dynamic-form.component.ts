@@ -144,7 +144,7 @@ export class DynamicFormComponent<FORM extends object, INIT extends FORM> implem
                   },
                 });
               } else {
-                disabled(field);
+                disabled(field, { when: () => configuration.hidden as boolean });
               }
             }
             if (configuration.readOnly) {
@@ -163,7 +163,7 @@ export class DynamicFormComponent<FORM extends object, INIT extends FORM> implem
                   },
                 });
               } else {
-                readonly(field);
+                readonly(field, { when: () => configuration.hidden as boolean });
               }
             }
             if (configuration.hidden) {
@@ -182,7 +182,7 @@ export class DynamicFormComponent<FORM extends object, INIT extends FORM> implem
                   },
                 });
               } else {
-                hidden(field);
+                hidden(field, { when: () => configuration.hidden as boolean });
               }
             }
             for (const validator of configuration.validators ?? []) {

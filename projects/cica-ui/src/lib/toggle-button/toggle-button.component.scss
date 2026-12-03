@@ -1,0 +1,41 @@
+@use './../../colors' as colors;
+@use './../../variables' as vars;
+
+:host {
+  display: inline-flex;
+}
+
+.toggle {
+  width: vars.$space-xxl;
+  height: vars.$space-xl;
+  padding: vars.$space-xxs;
+  border: none;
+  border-radius: vars.$space-xl;
+  background: colors.$secondary-color;
+  cursor: pointer;
+  transition: background 0.2s ease;
+
+  display: flex;
+  align-items: center;
+
+  .toggle-thumb {
+    width: vars.$space-xl;
+    height: vars.$space-xl;
+    border-radius: 50%;
+    background: colors.$light-color;
+    transition: transform 0.2s ease;
+  }
+
+  &.active {
+    background: colors.$primary-color;
+
+    .toggle-thumb {
+      transform: translateX(18px);
+    }
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}

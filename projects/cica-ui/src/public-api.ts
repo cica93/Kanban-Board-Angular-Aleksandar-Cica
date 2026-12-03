@@ -14,6 +14,7 @@ export * from './lib/list/list.component';
 export * from './lib/list/list-item/list-item.component';
 export * from './lib/collections/collections.component';
 export * from './lib/badge/badge.component';
+export * from './lib/toggle-button/toggle-button.component';
 export * from './lib/avatar/avatar/avatar.component';
 export * from './lib/avatar/avatar-group/avatar-group.component';
 export * from './lib/form-field-wrapper/form-field-wrapper.component';
