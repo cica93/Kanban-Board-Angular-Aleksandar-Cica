@@ -175,57 +175,57 @@ export class BoardComponent {
   }
 
   async editTask(task: Task): Promise<void> {
-    const { componentRef, submitFormRef } = this.modalService.openEditModal({
+    this.modalService.openEditModal({
       initValue: structuredClone(task),
       formConfig: this.formConfig,
       injector: this.injector,
+      submitCallbackFunction: (componentRef, formValue) => {
+        this.editTaskMutation.mutate(
+          { ...task, ...formValue },
+          {
+            onSuccess: async () => {
+              this.modalService.close(componentRef);
+              (await this.messageService()).successEvent.next({
+                summary: 'Success',
+                detail: `Task with id: ${task.id} is edited`,
+              });
+            },
+          },
+        );
+        this.resetTaskFilters();
+      },
       modalOptions: {
         modalPosition: 'right',
         confirmLabel: 'Edit',
         headerText: 'Edit task?',
         showWarningIcon: false,
       },
-    });
-    submitFormRef.instance.onSubmitForm.subscribe((formValue) => {
-      this.editTaskMutation.mutate(
-        { ...task, ...formValue },
-        {
+    }); 
+  }
+
+  async createTask(): Promise<void> {
+    this.modalService.openEditModal({
+      initValue: newTask,
+      formConfig: this.formConfig,
+      injector: this.injector,
+      submitCallbackFunction: (componentRef, formValue) => {
+        this.createTaskMutation.mutate(formValue as Task, {
           onSuccess: async () => {
             this.modalService.close(componentRef);
             (await this.messageService()).successEvent.next({
               summary: 'Success',
-              detail: `Task with id: ${task.id} is edited`,
+              detail: `Task created`,
             });
           },
-        },
-      );
-      this.resetTaskFilters();
-    });
-  }
-
-  async createTask(): Promise<void> {
-    const { componentRef, submitFormRef } = this.modalService.openEditModal({
-      initValue: newTask,
-      formConfig: this.formConfig,
-      injector: this.injector,
+        });
+        this.resetTaskFilters();
+      },
       modalOptions: {
         modalPosition: 'right',
         confirmLabel: 'Create',
         headerText: 'Create task?',
         showWarningIcon: false,
       },
-    });
-    submitFormRef.instance.onSubmitForm.subscribe((formValue) => {
-      this.createTaskMutation.mutate(formValue as Task, {
-        onSuccess: async () => {
-          this.modalService.close(componentRef);
-          (await this.messageService()).successEvent.next({
-            summary: 'Success',
-            detail: `Task created`,
-          });
-        },
-      });
-      this.resetTaskFilters();
     });
   }
 

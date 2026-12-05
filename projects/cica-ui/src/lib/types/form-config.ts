@@ -32,6 +32,8 @@ export interface BaseConfiguration<FORM extends object = object> {
   labelWidth?: string;
   labelPosition?: 'top' | 'left';
   labelAlignment?: 'left' | 'right';
+  suffix?: string;
+  prefix?: string;
   claearable?: boolean;
   readOnly?: Control<FORM>;
   disabled?: Control<FORM>;
@@ -42,8 +44,7 @@ export interface BaseConfiguration<FORM extends object = object> {
 
 export interface InputConfiguration<FORM extends object = object> extends BaseConfiguration<FORM> {
   type: 'input';
-  suffix?: string;
-  prefix?: string;
+
   minLength?: number;
   maxLength?: number;
   inputType?: InputType;

@@ -57,6 +57,7 @@
       >
         {{ modalOptions().cancelLabel }}
       </button>
+      <ng-content slot="[action]"></ng-content>
       <button
         class="btn btn-primary"
         (click)="onModalAction('OK')"

@@ -1,0 +1,22 @@
+<div
+  cdkDropList
+  class="example-list"
+  [cdkDropListData]="columns()"
+  (cdkDropListDropped)="drop($event)"
+>
+  @for (column of columns(); track column.colId) {
+    <div
+      class="box"
+      cdkDrag
+      [cdkDragDisabled]="column.suppressMovable"
+    >
+      <cica-form-field-wrapper [label]="column.headerName">
+        <cica-input
+          inputType="checkbox"
+          [value]="!column.hide"
+          (valueChange)="toggleColumn(column.colId, $any($event))"
+        />
+      </cica-form-field-wrapper>
+    </div>
+  }
+</div>

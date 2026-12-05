@@ -1,3 +1,10 @@
+:host {
+  display: flex;
+  width: calc(100% - 40px);
+  height: calc(100% - 40px);
+  padding: 20px;
+}
+
 .grid-context-menu {
   position: fixed;
   z-index: 850;
@@ -58,4 +65,20 @@
   height: 1px;
   margin: 4px 0;
   background: #e5e7eb;
+}
+
+.flex {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 12px;
+  ag-grid-angular {
+    height: 100%;
+  }
+}
+
+.header {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
 }

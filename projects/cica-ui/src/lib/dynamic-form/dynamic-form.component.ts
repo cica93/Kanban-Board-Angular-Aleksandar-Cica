@@ -45,7 +45,6 @@ import { AutocompleteComponent } from '../autocomplete/autocomplete.component';
 import { TimePickerComponent } from '../time-picker/time-picker.component';
 import { FirstFocusDirective } from '../directives/first-focus.directive';
 import { rxResource, takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { of } from 'rxjs';
 import { RadioGroupComponent } from '../radio-group/radio-group.component';
 import { CICA_FORM_CONFIG_TOKEN } from '../types/config/cica-form.config';
 import { ComponentCretorDirective } from '../directives/component-creator.directive';
@@ -78,8 +77,7 @@ import { NumberInputComponent } from '../number-input/number-input.component';
 export class DynamicFormComponent<FORM extends object, INIT extends FORM> implements OnInit {
   protected readonly originalOrder = () => 0;
   protected readonly customFormConfig = inject(CICA_FORM_CONFIG_TOKEN, { optional: true }) ?? {};
-  protected readonly customInputConfig =
-    inject(CICA_INPUT_CONFIG_TOKEN, { optional: true }) ?? DEFAULT_INPUT_CONFIG;
+  protected readonly customInputConfig = inject(CICA_INPUT_CONFIG_TOKEN, { optional: true });
   formConfig = input.required<FormConfiguration<FORM>>();
   initValue = input.required<INIT | null | undefined>();
   closeNgSelectOnSelect = input<boolean>();
@@ -89,9 +87,9 @@ export class DynamicFormComponent<FORM extends object, INIT extends FORM> implem
   onSubmitForm = output<FORM>();
   submittingStatusChange = output<boolean>();
   onFormValueChange = output<FORM>();
-  private formModel = signal<FORM>({} as FORM);
+  formModel = signal<FORM>({} as FORM);
   formTree?: FieldTree<FORM>;
-  protected fieldNames = computed(() => Object.keys(this.formConfig()) as (keyof FORM)[]);
+  public fieldNames = computed(() => Object.keys(this.formConfig()) as (keyof FORM)[]);
   private readonly injector = inject(Injector);
 
   constructor() {
@@ -235,22 +233,24 @@ export class DynamicFormComponent<FORM extends object, INIT extends FORM> implem
                 case 'async':
                   validateAsync(field, {
                     params: ({ value }) => value(),
-                    debounce: field.debounce ?? this.customInputConfig.debounceTime,
-                    factory: () => {
+
+                    debounce:
+                      validator.debounce ??
+                      this.customInputConfig?.debounceTime ??
+                      DEFAULT_INPUT_CONFIG.debounceTime,
+
+                    factory: (params) => {
                       return rxResource({
-                        stream: () => {
-                          return of(true);
-                        },
+                        params: () => params(),
+                        stream: (params) => validator.callbackFunction(params),
                       });
                     },
-                    onSuccess: (isValid: any) => {
-                      return isValid
-                        ? undefined
-                        : { message: field.meessage, kind: 'asyncValidator' };
+
+                    onSuccess: (isValid: boolean) => {
+                      return isValid ? undefined : { message: validator.message, kind: 'async' };
                     },
-                    onError: () => {
-                      return undefined;
-                    },
+
+                    onError: () => undefined,
                   });
               }
             }
@@ -287,7 +287,7 @@ export class DynamicFormComponent<FORM extends object, INIT extends FORM> implem
     });
   }
 
-  getField<K extends keyof FORM>(key: K) {
+  protected getField<K extends keyof FORM>(key: K) {
     return this.formTree![key as Extract<K, keyof FieldTree<FORM>>];
   }
 

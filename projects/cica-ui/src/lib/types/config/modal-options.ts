@@ -12,6 +12,7 @@ export interface ModalOptions {
   modalPosition: ModalPosition;
   showWarningIcon: boolean;
   content: string | TemplateRef<any>;
+  actionTemplate?: TemplateRef<any>;
 }
 
 export const DEFAULT_MODAL_CONFIG: ModalOptions = {

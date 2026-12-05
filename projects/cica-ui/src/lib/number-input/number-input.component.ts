@@ -44,7 +44,6 @@ export class NumberInputComponent implements FormValueControl<number | null>, Fo
   inputInput = output<InputEvent>();
   inputElement = viewChild.required<ElementRef<HTMLInputElement>>('inputElement');
 
-
   clear(event: PointerEvent): void {
     this.value.set(null);
     this.clearClick.emit(event);
@@ -65,7 +64,6 @@ export class NumberInputComponent implements FormValueControl<number | null>, Fo
     this.inputInput.emit(event);
   }
 }
-
 
 function isNumber(value: string): boolean {
   return value.trim() !== '' && !Number.isNaN(Number(value));

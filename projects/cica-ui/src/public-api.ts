@@ -38,6 +38,7 @@ export * from './lib/directives/first-focus.directive';
 export * from './lib/directives/visibility-change-directive';
 export * from './lib/directives/component-creator.directive';
 export * from './lib/directives/text-overflow.directive';
+export * from './lib/directives/role.directive';
 
 export * from './lib/autocomplete/autocomplete.component';
 export * from './lib/dropdown-panel/dropdown-panel.component';
@@ -45,6 +46,7 @@ export * from './lib/datepicker/datepicker.component';
 export * from './lib/select/select.component';
 export * from './lib/time-picker/time-picker.component';
 export * from './lib/radio-group/radio-group.component';
+export * from './lib/search-filter/search-filter.component';
 
 export * from './lib/service/modal.service';
 export * from './lib/service/toast.service';

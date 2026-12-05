@@ -1,6 +1,6 @@
-import { Component, Injector, signal } from '@angular/core';
+import { Component, inject, Injector, ResourceLoaderParams, signal } from '@angular/core';
 
-import { User } from '@service/user.service';
+import { User, UserService } from '@service/user.service';
 import { DynamicFormComponent, InputConfiguration } from 'cica-ui';
 import { LoginForm, passwordErrorMessage } from './log.types';
 import { LoginService } from '@service/login.service';
@@ -17,6 +17,7 @@ import { JwtUtils } from '@service/jwt.service';
 })
 export class LoginComponent {
   protected submitting = signal(false);
+  private readonly userServive = inject(UserService);
   protected model = signal<Pick<User, 'email' | 'password'>>({
     email: '',
     password: '',
@@ -31,6 +32,13 @@ export class LoginComponent {
     validators: [
       { type: 'required', message: 'Email is required' },
       { type: 'email', message: 'Email pattern' },
+      {
+        type: 'async',
+        callbackFunction: (params: ResourceLoaderParams<unknown>) => {
+          return this.userServive.hasMail(params.params as string);
+        },
+        message: 'Email is not regitred',
+      },
     ],
   };
 

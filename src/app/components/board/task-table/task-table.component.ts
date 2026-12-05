@@ -3,6 +3,7 @@ import { CrudButtonsComponent } from '@components/shared/crud-buttons/crud-butto
 import {
   AbstractTaskService,
   Task,
+  TASK_PRIORITIES,
   TASK_STATUSES_OPTIONS,
   TaskForm,
 } from '@service/abstract.task.service';
@@ -13,17 +14,17 @@ import {
   GridDataProviderFunction,
 } from '@components/ag-grid-wrapper/ag-grid-wrapper.component';
 import { TaskService } from '@service/task.service';
-import { DatePipe } from '@angular/common';
 import { FormConfiguration, ModalOptions } from 'cica-ui';
 import { TaskformConfig } from './task-modal-configuration';
 import { newTask } from '../board.component';
+import { EnumFilterComponent } from '@components/enum-filter/enum-filter.component';
+import { ColTypeDef } from 'ag-grid-community';
 
 @Component({
   imports: [AgGridWrapperComponent],
   selector: 'app-task-table',
   templateUrl: './task-table.component.html',
   providers: [
-    DatePipe,
     {
       provide: AbstractTaskService,
       useClass: TaskService,
@@ -45,96 +46,85 @@ import { newTask } from '../board.component';
 })
 export class TaskTableComponent {
   gridWrapper = viewChild.required(AgGridWrapperComponent);
+  private readonly modalService = injectAsync(() => import('cica-ui').then((m) => m.ModalService));
   formConfig: FormConfiguration<TaskForm> = TaskformConfig;
   private readonly injector = inject(Injector);
-  private readonly datePipe = inject(DatePipe);
-  private readonly modalService = injectAsync(() => import('cica-ui').then((m) => m.ModalService));
-  readonly columnDefs: ColDef<Task>[] = [
+  columnDefs: ColDef<Task>[] = [
     {
       field: 'title',
       headerName: 'Title',
       flex: 1,
       sort: 'desc',
+      colId: 'title',
       tooltipValueGetter: overflowTooltip,
     },
     {
       field: 'description',
       headerName: 'Description',
       flex: 1,
+      colId: 'description',
       tooltipValueGetter: overflowTooltip,
     },
 
     {
       field: 'taskStatus',
       headerName: 'Status',
+      colId: 'taskStatus',
       flex: 0.5,
-      hide: true,
       tooltipValueGetter: overflowTooltip,
-      filter: 'agSetColumnFilter',
-      cellEditorParams: {
-        values: Object.values(TASK_STATUSES_OPTIONS),
-      },
       valueFormatter: (params) => params.value?.replace('_', ' '),
+      filter: EnumFilterComponent,
       filterParams: {
-        values: Object.values(TASK_STATUSES_OPTIONS),
+        options: TASK_STATUSES_OPTIONS,
+        bindValue: 'value',
+        bindLabel: 'label',
+        placeholder: 'Select status',
+        multiple: true,
       },
-      // filter: SelectComponent,
-      // filterParams: {
-      //   items: TASK_STATUSES_OPTIONS,
-      //   bindValue: 'value',
-      //   bindLabel: 'label',
-      //   placeholder: 'Select task status',
-      //   multiple: true,
-      //   id: 'task-status',
-      //   openOnInit: true,
-      // },
     },
     {
       field: 'taskPriority',
       headerName: 'Priority',
+      colId: 'taskPriority',
       flex: 0.5,
       tooltipValueGetter: overflowTooltip,
-      // filter: SelectComponent,
-      // filterParams: {
-      //   items: TASK_PRIORITIES,
-      //   placeholder: 'Select task priority',
-      //   multiple: true,
-      //   id: 'task-priority',
-      //   openOnInit: true,
-      // },
-    },
-    {
-      field: 'version',
-      headerName: 'Version',
-      flex: 0.5,
-      tooltipValueGetter: overflowTooltip,
-      valueFormatter: ({ value }) => value ?? 0,
-      filter: 'agNumberColumnFilter',
-      headerClass: 'ag-header-right',
-      cellStyle: { textAlign: 'right' },
+      filter: EnumFilterComponent,
       filterParams: {
-        filterOptions: [
-          'equals',
-          'notEqual',
-          'greaterThan',
-          'greaterThanOrEqual',
-          'lessThan',
-          'lessThanOrEqual',
-        ],
+        options: TASK_PRIORITIES,
+        placeholder: 'Select priortiy',
+        multiple: true,
       },
     },
     {
-      field: 'createdAt',
-      headerName: 'Created at',
+      field: 'version',
+      type: 'numberColumn',
+      colId: 'version',
+      headerName: 'Version',
       flex: 0.5,
       tooltipValueGetter: overflowTooltip,
       headerClass: 'ag-header-right',
       cellStyle: { textAlign: 'right' },
-      valueFormatter: ({ value }) => this.datePipe.transform(value, 'yyyy-MM-dd') ?? '-',
-      filter: 'agDateColumnFilter',
+    },
+    {
+      field: 'createdAt',
+      colId: 'createdAt',
+      type: 'dateColumn',
+      headerName: 'Created at',
+      flex: 0.7,
+      tooltipValueGetter: overflowTooltip,
+    },
+    {
+      field: 'updatedAt',
+      colId: 'updatedAt',
+      type: 'dateColumn',
+      headerName: 'Updated at',
+      flex: 0.7,
+      tooltipValueGetter: overflowTooltip,
     },
     {
       headerName: 'Actions',
+      suppressMovable: true,
+      colId: 'actions',
       cellStyle: {
         display: 'flex',
         justifyContent: 'center',
@@ -217,4 +207,59 @@ const overflowTooltip = (params: any) => {
       : null;
   }
   return null;
+};
+
+export const formatDate = (value: unknown): string => {
+  if (!value) return '-';
+
+  return Intl.DateTimeFormat('en-CA', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date(value as string));
+};
+
+export const dateColumnType: ColTypeDef = {
+  valueFormatter: (params) => formatDate(params.value),
+  headerClass: 'ag-header-right',
+  cellStyle: { textAlign: 'right' },
+  filter: 'agDateColumnFilter',
+};
+
+export const formatCurrency = (
+  value: number | null | undefined,
+  currency = 'EUR',
+  locale = 'sr-RS',
+): string => {
+  if (value == null || !Number.isFinite(value)) return '-';
+
+  return new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value);
+};
+
+const numberType = {
+  filter: 'agNumberColumnFilter',
+  headerClass: 'ag-header-right',
+  cellStyle: { textAlign: 'right' },
+  filterParams: {
+    filterOptions: ['greaterThan', 'greaterThanOrEqual', 'lessThan', 'lessThanOrEqual', 'inRange'],
+    defaultOption: 'inRange',
+    buttons: ['reset', 'apply'],
+    maxNumConditions: 1,
+    closeOnApply: true,
+  },
+};
+
+export const currencyColumnType: ColTypeDef = {
+  valueFormatter: (params) => formatCurrency(params.value),
+  ...numberType,
+};
+
+export const numberColumnType: ColTypeDef = {
+  valueFormatter: (params) => params.value ?? '-',
+  ...numberType,
 };

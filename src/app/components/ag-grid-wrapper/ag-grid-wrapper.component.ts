@@ -6,7 +6,16 @@ import {
   input,
   signal,
   output,
+  injectAsync,
+  TemplateRef,
+  viewChild,
 } from '@angular/core';
+import {
+  currencyColumnType,
+  dateColumnType,
+  numberColumnType,
+} from '@components/board/task-table/task-table.component';
+import { ColumnSettingsModalComponent } from '@components/column-settings-modal/column-settings-modal.component';
 import { PageResponse } from '@service/abstract.task.service';
 import { AgGridAngular } from 'ag-grid-angular';
 import {
@@ -21,6 +30,7 @@ import {
   RowClickedEvent,
 } from 'ag-grid-community';
 import { Observable } from 'rxjs';
+import { outputToObservable } from '@angular/core/rxjs-interop';
 
 export type GridDataProviderFunction = (
   filter: string,
@@ -34,16 +44,17 @@ export const GRID_DATA_PROVIDER = new InjectionToken<GridDataProviderFunction>(
 );
 
 @Component({
-  imports: [AgGridAngular],
+  imports: [AgGridAngular, ColumnSettingsModalComponent],
   selector: 'app-ag-grid-wrapper',
   styleUrl: './ag-grid-wrapper.component.scss',
   templateUrl: './ag-grid-wrapper.component.html',
   host: {
-    style: 'display: flex; width: 100%;',
-    '[style.height]': 'tableHeight()',
+    style: '',
   },
 })
 export class AgGridWrapperComponent<T> {
+  private readonly modalService = injectAsync(() => import('cica-ui').then((m) => m.ModalService));
+  actionTemplate = viewChild.required<TemplateRef<any>>('actionTemplate');
   columnDefs = input.required<ColDef<T>[]>();
   onCellContextMenu = output<CellContextMenuEvent<T>>();
   onRowClicked = output<RowClickedEvent<T>>();
@@ -55,8 +66,14 @@ export class AgGridWrapperComponent<T> {
   } | null>(null);
   private readonly dataProvider = inject(GRID_DATA_PROVIDER);
   protected readonly gridOptions = {
+    columnTypes: {
+      dateColumn: dateColumnType,
+      currencyColumn: currencyColumnType,
+      numberColumn: numberColumnType,
+    },
     sortingOrder: ['asc', 'desc'],
     rowModelType: 'infinite',
+    unSortIcon: true,
     cacheBlockSize: 50,
     maxBlocksInCache: 1,
     animateRows: true,
@@ -69,7 +86,7 @@ export class AgGridWrapperComponent<T> {
     tooltipHideDelay: 3000,
     suppressDragLeaveHidesColumns: true,
     suppressMakeColumnVisibleAfterUnGroup: true,
-  } satisfies GridOptions<T>;
+  } satisfies GridOptions;
   protected readonly defaultColDef: ColDef<T> = {
     resizable: true,
     sortable: true,
@@ -189,6 +206,36 @@ export class AgGridWrapperComponent<T> {
 
   preventBrowserContextMenu(event: PointerEvent): void {
     console.log(event);
-    // event.preventDefault();
+    event.preventDefault();
   }
+
+  modal = viewChild.required<TemplateRef<any>>('modal');
+
+  async opneColumns(): Promise<void> {
+    const modalService = await this.modalService();
+    const { componentRef, contentRef } = modalService.openModal<ColumnSettingsModalComponent>(
+      ColumnSettingsModalComponent,
+      {
+        modalOptions: {
+          cancelLabel: 'Close',
+          actionTemplate: this.actionTemplate(),
+          confirmLabel: 'Apply',
+          width: '600px',
+          backdrop: true,
+          headerText: 'Setup columns',
+          showWarningIcon: false,
+          content: this.modal(),
+        },
+        inputs: { api: this.gridApi },
+      },
+    );
+    outputToObservable(componentRef.instance.action).subscribe((e) => {
+      if (e === 'OK') {
+        contentRef.instance.apply();
+        modalService.close(componentRef);
+      }
+    });
+  }
+
+  closeModal(): void {}
 }

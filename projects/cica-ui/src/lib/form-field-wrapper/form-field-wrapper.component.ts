@@ -15,6 +15,8 @@ import { FormField } from '@angular/forms/signals';
 })
 export class FormFieldWrapperComponent<T> {
   control = contentChild<FormField<T>>(FormField<T>);
+  prefix = input<string | undefined>();
+  suffix = input<string | undefined>();
   noGap = input(false);
   label = input<string>('');
   labelWidth = input<string | undefined>();

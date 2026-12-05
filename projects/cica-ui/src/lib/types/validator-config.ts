@@ -1,3 +1,4 @@
+import { ResourceLoaderParams } from '@angular/core';
 import {
   PathKind,
   Schema,
@@ -41,11 +42,5 @@ export type ValidatorConfig<FORM extends object = object> =
       type: 'async';
       debounce?: number;
       message?: string;
-      callbackFunction: (
-        path: SchemaPathTree<FORM, PathKind.Root>,
-        valueOf: <PValue>(
-          this: void,
-          p: SchemaPath<PValue, SchemaPathRules, PathKind.Root>,
-        ) => PValue,
-      ) => Observable<any>;
+      callbackFunction: (params: ResourceLoaderParams<unknown>) => Observable<any>;
     };

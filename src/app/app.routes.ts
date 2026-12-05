@@ -52,6 +52,14 @@ export const routes: Routes = [
     canActivate: [loginGuard],
   },
   {
+    path: 'form-builder',
+    title: 'Form Builder',
+    canDeactivate: [modalGuard],
+    loadComponent: () =>
+      import('@components/form-builder/form-builder.component').then((m) => m.FormBuilderComponent),
+    canActivate: [loginGuard],
+  },
+  {
     path: 'table',
     title: 'Table',
     loadComponent: () =>

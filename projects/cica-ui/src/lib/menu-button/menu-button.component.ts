@@ -1,10 +1,15 @@
 import {
   Component,
-  computed,
+  effect,
   contentChild,
   ElementRef,
+  inject,
   input,
   model,
+  runInInjectionContext,
+  Injector,
+  afterNextRender,
+  signal,
   TemplateRef,
   viewChild,
 } from '@angular/core';
@@ -35,21 +40,54 @@ export class MenuButtonComponent {
   dropdownElement = viewChild<ElementRef<HTMLElement>>('dropdownElement');
   menuElement = viewChild<ElementRef<HTMLElement>>('menuElement');
 
-  menuPosition = computed(() => {
-    if (!this.menuElement()) {
-      return { horizontal: 'left', vertical: 'bottom' };
+  menuPosition = signal<{ horizontal: 'left' | 'right'; vertical: 'bottom' | 'top' }>({
+    horizontal: 'left',
+    vertical: 'bottom',
+  });
+
+  private readonly injector = inject(Injector);
+
+  constructor() {
+    effect(() => {
+      if (this.isOpen()) {
+        runInInjectionContext(this.injector, () => {
+          afterNextRender(() => {
+            this.calculateMenuPosition();
+          });
+        });
+      }
+    });
+  }
+
+  private calculateMenuPosition(): void {
+    const dropdown = this.dropdownElement()?.nativeElement;
+    const menu = this.menuElement()?.nativeElement;
+
+    if (!this.isOpen() || !dropdown || !menu) {
+      return;
     }
-    const { clientHeight, clientWidth } = document.documentElement;
+
+    const dropdownRect = dropdown.getBoundingClientRect();
+    const menuRect = menu.getBoundingClientRect();
+
+    if (menuRect.height === 0 || menuRect.width === 0) {
+      requestAnimationFrame(() => this.calculateMenuPosition());
+      return;
+    }
+
+    const viewportWidth = document.documentElement.clientWidth;
+    const viewportHeight = document.documentElement.clientHeight;
+
     const { bottom, left, right } = calculateFits(
-      this.dropdownElement()!.nativeElement.getBoundingClientRect(),
-      this.menuElement()!.nativeElement.getBoundingClientRect(),
-      clientHeight,
-      clientWidth,
+      dropdownRect,
+      menuRect,
+      viewportHeight,
+      viewportWidth,
     );
 
-    return {
+    this.menuPosition.set({
       horizontal: this.position() === 'left' ? (left ? 'left' : 'right') : right ? 'right' : 'left',
       vertical: bottom ? 'bottom' : 'top',
-    };
-  });
+    });
+  }
 }

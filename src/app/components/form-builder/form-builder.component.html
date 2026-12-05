@@ -1,0 +1,24 @@
+<div class="container">
+  <div class="options">
+    <div class="column-list">
+      @for (column of options; track column.colId; let i = $index) {
+        <div
+          class="column-item"
+          [class.dragging]="draggedIndex() === i"
+          draggable="true"
+          (dragstart)="onDragStart($event, i)"
+          (dragover)="onDragOver($event)"
+          (drop)="onDrop($event, false)"
+          (dragend)="onDragEnd()"
+        >
+          <span>{{ column.headerName }}</span>
+        </div>
+      }
+    </div>
+  </div>
+  <div
+    class="drop-zone"
+    (dragover)="onDragOver($event)"
+    (drop)="onDrop($event, true)"
+  ></div>
+</div>

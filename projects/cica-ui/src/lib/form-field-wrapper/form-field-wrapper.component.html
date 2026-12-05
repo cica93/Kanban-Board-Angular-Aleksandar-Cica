@@ -5,16 +5,27 @@
   [class.no-gap]="noGap()"
   [class.invalid]="isInvalid"
 >
-  <label
-    [class.label-right]="labelAlignment() === 'right'"
-    [style.width]="labelWidth() || 'unset'"
-    >{{ label() }}
-    @if (required()) {
-      <span class="requred">*</span>
-    }
-  </label>
+  @if (label()) {
+    <label
+      [class.label-right]="labelAlignment() === 'right'"
+      [style.width]="labelWidth() || 'unset'"
+      >{{ label() }}
+      @if (required()) {
+        <span class="requred">*</span>
+      }
+    </label>
+  }
   <div class="content">
-    <ng-content />
+    <div class="input">
+      @if (prefix()) {
+        <span class="input-prefix">{{ prefix() }}</span>
+      }
+      <ng-content />
+      @if (suffix()) {
+        <span class="input-suffix">{{ suffix() }}</span>
+      }
+    </div>
+
     @if (isInvalid) {
       <span class="error-message">
         {{ errorMessage() }}

@@ -24,8 +24,9 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { GlobalErrorHandler } from '@service/error.handler.service';
 import { provideTanStackQuery, QueryClient } from '@tanstack/angular-query-experimental';
 import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
-import { provideCicaFormConfig, provideCicaModalConfig } from 'cica-ui';
+import { provideCicaFormConfig, provideCicaModalConfig, ROLE_ARRAY_FACTORY } from 'cica-ui';
 import { AddressFormComponent } from '@components/address-form/address-form.component';
+import { of } from 'rxjs';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -53,6 +54,7 @@ export const appConfig: ApplicationConfig = {
     ),
     provideCicaModalConfig({
       width: '600px',
+      backdrop: true,
     }),
     provideCicaFormConfig({
       address: AddressFormComponent,
@@ -71,6 +73,10 @@ export const appConfig: ApplicationConfig = {
         cache: new InMemoryCache({ resultCaching: false }),
       }),
       deps: [HttpLink],
+    },
+    {
+      provide: ROLE_ARRAY_FACTORY,
+      useValue: () => of(['ADMIN', 'USER']),
     },
     provideAppInitializer(() => {
       const securityService = inject(SecurityService);

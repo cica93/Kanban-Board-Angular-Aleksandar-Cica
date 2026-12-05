@@ -2,22 +2,22 @@
   @if (prefix()) {
     <span class="input-prefix">{{ prefix() }}</span>
   }
-    <input
-      #inputElement
-      [class.invalid]="invalid() && touched()"
-      [type]="inputType()"
-      [readOnly]="readonly()"
-      [value]="value()"
-      [disabled]="disabled()"
-      [min]="min() ?? config.minNumberValue"
-      [max]="max() ?? config.maxNumberValue"
-      (click)="inputClick.emit($event)"
-      (keydown)="$event.stopPropagation(); keydown.emit($event)"
-      (focus)="focus()"
-      (blur)="inputBlur.emit($event)"
-      (input)="onInput($event)"
-      [placeholder]="placeholder()"
-    />
+  <input
+    #inputElement
+    [class.invalid]="invalid() && touched()"
+    [type]="inputType()"
+    [readOnly]="readonly()"
+    [value]="value()"
+    [disabled]="disabled()"
+    [min]="min() ?? config.minNumberValue"
+    [max]="max() ?? config.maxNumberValue"
+    (click)="inputClick.emit($event)"
+    (keydown)="$event.stopPropagation(); keydown.emit($event)"
+    (focus)="focus()"
+    (blur)="inputBlur.emit($event)"
+    (input)="onInput($event)"
+    [placeholder]="placeholder()"
+  />
   @if (suffix()) {
     <span class="input-suffix">{{ suffix() }}</span>
   }

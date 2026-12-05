@@ -33,7 +33,8 @@ export interface Task extends TaskForm {
   taskOrder: number;
   createdBy: string;
   updatedBy: string;
-  createdAt?: number;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface TasksByStatus {

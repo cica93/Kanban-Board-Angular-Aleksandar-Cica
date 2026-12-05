@@ -27,9 +27,9 @@ export class ToggleButtonComponent implements FormValueControl<string> {
   constructor() {
     effect(() => {
       if (!this.value()) {
-        this.value.set(this.offValue())
+        this.value.set(this.offValue());
       }
-    })
+    });
   }
 
   toggle(): void {

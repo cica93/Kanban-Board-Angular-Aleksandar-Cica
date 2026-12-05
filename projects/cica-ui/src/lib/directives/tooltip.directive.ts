@@ -25,6 +25,7 @@ export class TooltipDirective implements OnDestroy {
   customTrigger = input<boolean>(false);
   tooltipPosition = input<'top' | 'bottom' | 'left' | 'right'>('top');
   tooltipDisabled = input<boolean>(false);
+  isPopover = input(false);
 
   private tooltipElement: HTMLElement | null = null;
   private tooltipView?: EmbeddedViewRef<any> | null;
@@ -63,6 +64,7 @@ export class TooltipDirective implements OnDestroy {
       this.tooltipPosition(),
       this.renderer,
       this.viewContainerRef,
+      this.isPopover() ? 'popover' : '',
     );
     this.tooltipElement = tooltipElement;
     this.tooltipView = tooltipView;
@@ -157,6 +159,7 @@ export function showTooltip(
   preferredPosition: TooltipPosition,
   renderer: Renderer2,
   viewContainerRef?: ViewContainerRef,
+  customClass?: string,
 ): { tooltipElement: HTMLElement; tooltipView: EmbeddedViewRef<any> | null } {
   let tooltipView = null;
   const tooltipElement = renderer.createElement('div') as HTMLElement;
@@ -172,6 +175,9 @@ export function showTooltip(
   }
   renderer.addClass(tooltipElement, 'app-tooltip');
   renderer.addClass(tooltipElement, `app-tooltip-${preferredPosition}`);
+  if (customClass) {
+    renderer.addClass(tooltipElement, customClass);
+  }
   renderer.appendChild(document.body, tooltipElement);
 
   positionTooltip(host, tooltipElement, preferredPosition, renderer);

@@ -105,13 +105,14 @@ cica-dropdown-panel {
   }
 }
 
-
 .tooltip-content {
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
   gap: 4px;
-  width: 20rem;
+  width: 500px;
+  flex-wrap: wrap;
+  background-color: rebeccapurple;
 }
 
 .select-all {

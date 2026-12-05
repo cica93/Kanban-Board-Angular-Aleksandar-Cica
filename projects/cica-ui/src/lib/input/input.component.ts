@@ -28,8 +28,6 @@ export class InputComponent
 {
   protected readonly config =
     inject(CICA_INPUT_CONFIG_TOKEN, { optional: true }) ?? DEFAULT_INPUT_CONFIG;
-  prefix = input<string | undefined>();
-  suffix = input<string | undefined>();
   placeholder = input<string | undefined>();
   value = model<string | number | boolean | null>(null);
   disabled = input<boolean>(false);

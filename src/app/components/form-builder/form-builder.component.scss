@@ -1,0 +1,47 @@
+.container {
+  margin: 20px;
+  height: 90vh;
+  padding: 10px 20px;
+  background-color: white;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: row;
+  gap: 20px;
+}
+
+.column-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.column-item {
+  display: flex;
+  align-items: center;
+  width: 180px;
+  cursor: grab;
+  font-size: 20px;
+  padding: 8px;
+  border: 1px solid black;
+  border-radius: 5px;
+  background: #ddd;
+}
+
+.drag-handle {
+  color: #888;
+}
+
+.column-item.dragging {
+  opacity: 0.4;
+  border-style: dashed;
+}
+
+.column-item[draggable='true'] {
+  user-select: none;
+}
+
+.drop-zone {
+  background-color: aqua;
+  height: 100%;
+  width: 100%;
+}

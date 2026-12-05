@@ -1,26 +1,32 @@
 @use '../../variables' as vars;
+@use 'sass:math';
 
 :host {
   height: 100%;
+
   form {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
+    column-gap: vars.$space-m;
+    row-gap: vars.$space-m;
 
     @for $i from 1 through 12 {
       .col-#{$i} {
-        width: calc(100% / 12 * #{$i});
+        width: calc(
+          #{math.percentage(math.div($i, 12))} - #{math.div(12 - $i, 12) * vars.$space-m}
+        );
       }
     }
   }
 
   .field {
-    margin: var(--field-vertical-margin, vars.$space-xs) var(--field-horizontal-margin, 0);
+    margin: var(--field-vertical-margin, 0) var(--field-horizontal-margin, 0);
     height: 100%;
   }
 
-  .footer { 
-    margin: var(--field-vertical-margin, vars.$space-xs) var(--field-horizontal-margin, 0);
+  .footer {
+    margin: var(--field-vertical-margin, 0) var(--field-horizontal-margin, 0);
     width: 100%;
   }
 }

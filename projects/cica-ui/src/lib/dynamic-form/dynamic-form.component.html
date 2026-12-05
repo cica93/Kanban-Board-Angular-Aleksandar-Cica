@@ -4,8 +4,11 @@
       @let value = item.value;
       <div class="col-{{ value.width ?? '12' }}">
         <div class="field">
-          <cica-form-field-wrapper id="wrapper-{{item.key}}"
+          <cica-form-field-wrapper
+            id="wrapper-{{ item.key }}"
             [labelPosition]="value.labelPosition ?? 'top'"
+            [prefix]="value.prefix"
+            [suffix]="value.suffix"
             [labelWidth]="value.labelWidth"
             [labelAlignment]="value.labelAlignment ?? 'left'"
             label="{{ value.label ?? '' | titlecase }}"
@@ -14,15 +17,13 @@
               @case ('input') {
                 <cica-input
                   [cicaFirstFocus]="$index === 0"
-                  [prefix]="value.prefix"
-                  [suffix]="value.suffix"
                   [formField]="$any(formTree)[item.key]"
                   [inputType]="value.inputType ?? 'text'"
                   placeholder="{{ value.placeholder ?? 'Enter ' + (value.label | lowercase) }}"
                 />
               }
 
-               @case ('number') {
+              @case ('number') {
                 <cica-number-input
                   [cicaFirstFocus]="$index === 0"
                   [prefix]="value.prefix"
