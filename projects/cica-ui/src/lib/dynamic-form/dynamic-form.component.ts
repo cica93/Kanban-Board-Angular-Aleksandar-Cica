@@ -40,7 +40,6 @@ import { InputComponent } from '../input/input.component';
 import { FormFieldWrapperComponent } from '../form-field-wrapper/form-field-wrapper.component';
 import { KeyValuePipe, LowerCasePipe, TitleCasePipe } from '@angular/common';
 import { DatepickerComponent } from '../datepicker/datepicker.component';
-import { SelectComponent } from '../select/select.component';
 import { AutocompleteComponent } from '../autocomplete/autocomplete.component';
 import { TimePickerComponent } from '../time-picker/time-picker.component';
 import { FirstFocusDirective } from '../directives/first-focus.directive';
@@ -50,6 +49,7 @@ import { CICA_FORM_CONFIG_TOKEN } from '../types/config/cica-form.config';
 import { ComponentCretorDirective } from '../directives/component-creator.directive';
 import { CICA_INPUT_CONFIG_TOKEN, DEFAULT_INPUT_CONFIG } from '../types/config/cica-input.config';
 import { NumberInputComponent } from '../number-input/number-input.component';
+import { SelectComponent } from '../select/select.component';
 
 @Component({
   imports: [

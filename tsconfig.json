@@ -27,11 +27,10 @@
     "allowUnreachableCode": false,
     "noUncheckedIndexedAccess": true,
     "paths": {
+      "cica-ui": ["dist/cica-ui"],
       "@/domain/*": ["src/domain/*"],
       "@service/*": ["src/app/services/*"],
-      "@components/*": ["src/app/components/*"],
-      "@directives/*": ["projects/cica-ui/package/src/lib/directives/*", "src/app/directives/*"],
-      "cica-ui": ["./dist/cica-ui"]
+      "@components/*": ["src/app/components/*"]
     }
   },
 

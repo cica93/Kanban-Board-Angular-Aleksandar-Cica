@@ -1,5 +1,6 @@
 import { inject, Injector, runInInjectionContext } from '@angular/core';
 import { TASK_PRIORITIES, TASK_STATUSES, TaskForm } from '@service/abstract.task.service';
+import { TaskService } from '@service/task.service';
 import { UserService } from '@service/user.service';
 import {
   FormConfiguration,
@@ -51,7 +52,7 @@ export const taskPriority: SelectConfiguration<TaskForm> = {
 
 export const users: SelectConfiguration<TaskForm> = {
   label: 'Assignee',
-  validators: [{ type: 'required', message: 'priority is requreid' }],
+  validators: [{ type: 'required', message: 'Assignee are requreid' }],
   type: 'select',
   options: [],
   searchOnServerSide: true,
@@ -70,10 +71,33 @@ export const users: SelectConfiguration<TaskForm> = {
     }),
 };
 
+export const taskRelated: SelectConfiguration<TaskForm> = {
+  label: 'Task',
+  validators: [{ type: 'required', message: 'priority is requreid' }],
+  type: 'select',
+  options: [],
+  searchOnServerSide: true,
+  appendTo: 'form',
+  multiple: true,
+  bindLabel: 'title',
+  bindValue: 'id',
+  dataFunction: (injector: Injector, selectFilterParams: SelectFilterParams) =>
+    runInInjectionContext(injector, () => {
+      return inject(TaskService)
+        .getTableResponse(
+          JSON.stringify({
+            title: { filterType: 'text', type: 'contains', filter: selectFilterParams.keyword },
+          }),
+        )
+        .pipe(map((a) => a.content));
+    }),
+};
+
 export const TaskformConfig: FormConfiguration<TaskForm> = {
   title,
   description,
   taskPriority,
   taskStatus,
   users,
+  taskRelated,
 };

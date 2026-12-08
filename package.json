@@ -3,14 +3,14 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng build cica-ui && ng serve",
+    "start": "npm run build:cica && ng serve",
     "build": "ng build cica-ui && ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "format:html": "prettier --write \"src/**/*.html\"",
     "format": "prettier --write \"{src,projects}/**/*.{ts,html,scss,css,json}\"",
     "clean-install": "rm -rf node_modules package-lock.json && npm install",
-    "build:cica": "rm -rf dist/cica-ui && ng build cica-ui"
+    "build:cica": "ng build cica-ui"
   },
   "private": true,
   "dependencies": {

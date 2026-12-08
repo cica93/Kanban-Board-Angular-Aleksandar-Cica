@@ -1,152 +1,248 @@
-<ng-select
-  [items]="(data$ | async) ?? items()"
-  [compareWith]="compareWith()"
-  [minTermLength]="minTermLength()"
-  [placeholder]="placeholder() ?? ''"
-  typeToSearchText="Please enter {{ minTermLength() }} or more characters"
-  [trackByFn]="trackByFn"
-  [typeahead]="searchOnServerSide() ? input$ : emptyInput$"
-  [loading]="loading()"
-  [searchable]="searchable()"
-  [bindLabel]="bindLabel()"
-  [bindValue]="bindValue()"
-  [markFirst]="markFirst()"
-  [addTagText]="addTagText()"
-  [clearAllText]="clearAllText()"
-  [dropdownPosition]="dropdownPosition()"
-  [openOnEnter]="openOnEnter()"
-  [maxSelectedItems]="maxSelectedItems()"
-  [virtualScroll]="virtualScroll()"
-  [readonly]="readonly()"
-  [clearable]="clearable()"
-  [multiple]="multiple()"
-  [hideSelected]="hideSelected()"
-  [editableSearchTerm]="editableSearchTerm()"
-  [closeOnSelect]="!multiple() && closeOnSelect()"
-  [appendTo]="appendTo()"
-  [clearOnBackspace]="true"
-  (blur)="blur($event)"
-  (focus)="focusEvent.emit($event)"
-  (change)="change($event)"
-  (remove)="removeEvent.emit($event)"
-  (open)="openEvent.emit($event)"
-  (close)="onClose()"
-  (add)="addEvent.emit($event)"
-  (scrollToEnd)="onScroll()"
+<div
+  #selectContainer
+  (mousedown)="handleMousedown($event)"
+  (click)="handleValueClick()"
+  [class.ng-appearance-outline]="appearance() === 'outline'"
+  [class.ng-appearance-fill]="appearance() === 'fill'"
+  [class.ng-has-value]="hasValue"
+  class="ng-select-container"
 >
-  <ng-template ng-clearbutton-tmp>
-    <cica-clear-button
-      [cicaTooltip]="'Clear'"
-      (iconClick)="clear($event)"
-    />
-  </ng-template>
-  <ng-template
-    ng-option-tmp
-    let-item="item"
-    let-item$="item$"
-  >
-    <div class="option">
-      @if (multiple()) {
-        <input
-          type="checkbox"
-          [checked]="item$.selected"
-        />
-      }
-      <ng-template
-        [ngTemplateOutlet]="defaultTemplate"
-        [ngTemplateOutletContext]="{ item: item }"
-      >
-      </ng-template>
-    </div>
-  </ng-template>
-  <ng-template
-    ng-multi-label-tmp
-    let-items="items"
-    let-clear="clear"
-  >
-    @if (items.length > maxVisibleItems()) {
-      @for (item of items | slice: 0 : maxVisibleItems() - 1; track $index) {
-        <ng-template
-          [ngTemplateOutlet]="multiLabelTemplate"
-          [ngTemplateOutletContext]="{ item: item, clear: clear }"
-        >
-        </ng-template>
-      }
-      <div
-        class="ng-value"
-        [cicaTooltip]="op"
-        [isPopover]="true"
-        [tooltipPosition]="'top'"
-        (mouseenter)="mouseenterInPopover.next({ type: 'open', event: $event })"
-        [customTrigger]="true"
-        (mouseleave)="mouseleavePopover.next()"
-      >
-        <span class="ng-value-label"> +{{ items.length - maxVisibleItems() + 1 }} </span>
+  <div class="ng-value-container">
+    @if (
+      (selectedItems.length === 0 && !searchTerm) || fixedPlaceholder() || config.fixedPlaceholder
+    ) {
+      <div class="ng-placeholder">
+        
+          {{placeholder() || config.placeholder}}
       </div>
-      <ng-template #op>
+    }
+
+    @if (selectedItems.length > 0) {
+      @for (item of selectedItems; track trackByOption($index, item)) {
         <div
-          class="tooltip-content"
-          (mouseenter)="mouseenterInPopover.next({ type: 'enter', event: $event })"
-          (mouseleave)="mouseleavePopover.next()"
+          [class.ng-value-disabled]="item.disabled"
+          class="ng-value"
         >
-          @for (item of items | slice: maxVisibleItems() - 1 : items.length; track $index) {
-            <ng-template
-              [ngTemplateOutlet]="multiLabelTemplate"
-              [ngTemplateOutletContext]="{ item: item, clear: clear }"
+            <span class="ng-value-label">{{ item.label }}</span>
+             <span
+              class="ng-value-icon left"
+              role="button"
+              tabindex="0"
+              [attr.aria-label]="(removeText() ?? config.removeText) + ' ' + item.label"
+              (click)="unselect(item)"
+              (keydown)="handleRemoveKeydown($event, item)"
+              >×</span
             >
-            </ng-template>
-          }
+        </div>
+      }
+    }
+
+    <div class="ng-input">
+      <input
+        #searchInput
+        (blur)="onInputBlur($event)"
+        (change)="$event.stopPropagation()"
+        (compositionend)="onCompositionEnd(searchInput.value)"
+        (compositionstart)="onCompositionStart()"
+        (focus)="onInputFocus($event)"
+        (input)="filter(searchInput.value)"
+        [attr.aria-activedescendant]="isOpen() ? itemsList.markedItem?.htmlId : null"
+        [attr.aria-controls]="isOpen() ? dropdownId : null"
+        [attr.aria-expanded]="!!isOpen()"
+        [attr.aria-label]="ariaLabel()"
+        [attr.id]="labelForId()"
+        [attr.tabindex]="tabIndex()"
+        [disabled]="disabled()"
+        [readOnly]="!searchable() || itemsList.maxItemsSelected"
+        [value]="searchTerm ?? ''"
+        aria-autocomplete="list"
+        role="combobox"
+      />
+    </div>
+  </div>
+
+  @if (loading()) {
+      <div class="ng-spinner-loader"></div>
+  }
+
+  @if (showClear()) {
+    <span
+      class="ng-clear-wrapper"
+      role="button"
+      tabindex="0"
+      [attr.tabindex]="tabFocusOnClear() ? 0 : -1"
+      [attr.aria-label]="clearAllText() || config.clearAllText"
+      title="{{ clearAllText() || config.clearAllText }}"
+      #clearButton
+      (click)="handleClearClick($event)"
+    >
+         <cica-clear-button [cicaTooltip]="'Clear'"/>
+    </span>
+  }
+
+  <span class="ng-arrow-wrapper">
+    <span class="ng-arrow"></span>
+  </span>
+
+  @if (appearance() === 'outline') {
+    <div
+      class="ng-notched-outline"
+      aria-hidden="true"
+    >
+      <div class="ng-notched-outline-leading"></div>
+      <div
+        class="ng-notched-outline-notch"
+        [style.width.px]="outlineNotchWidth()"
+      ></div>
+      <div class="ng-notched-outline-trailing"></div>
+    </div>
+  }
+</div>
+
+<!-- Rendered through a TemplatePortal into the CDK overlay while the select is open;
+     the embedded view stays part of this component's view tree, only the DOM moves. -->
+<ng-template #dropdownTemplate>
+  <ng-dropdown-panel
+    class="ng-dropdown-panel"
+    (keydown)="handleDropdownKeyDown($event)"
+    (focusout)="handleDropdownFocusOut($event)"
+    [virtualScroll]="dropdownVirtualScroll()"
+    [bufferAmount]="bufferAmount()"
+    [position]="dropdownPosition()"
+    [outsideClickEvent]="outsideClickEvent()"
+    [closeOnScroll]="closeOnScroll()"
+    [headerTemplate]="headerTemplate()"
+    [footerTemplate]="footerTemplate()"
+    [filterValue]="searchTerm"
+    [items]="itemsList.filteredItems"
+    [showAddTag]="showAddTag"
+    [markedItem]="itemsList.markedItem"
+    (update)="viewPortItems = $event"
+    (scrollToBottom)="scroll$.next()"
+    (outsideClick)="close()"
+    (outsideScroll)="close()"
+    [class.ng-select-multiple]="multiple()"
+    [class]="panelClasses()"
+    [listboxId]="dropdownId"
+    [ariaLabelDropdown]="ariaLabelDropdown() ?? config.ariaLabelDropdown"
+    [overlayRef]="dropdownOverlayRef"
+    [selectElement]="element"
+  >
+    <ng-container>
+      @for (item of viewPortItems; track trackByOption($index, item)) {
+        <div
+          [attr.role]="item.children ? 'group' : 'option'"
+          (click)="toggleItem(item)"
+          (mouseover)="onItemHover(item)"
+          [ngClass]="item.classes"
+          [class.ng-option-disabled]="item.disabled"
+          [class.ng-option-selected]="item.selected"
+          [class.ng-optgroup]="item.children"
+          [class.ng-option]="!item.children"
+          [class.ng-option-child]="!!item.parent"
+          [class.ng-option-marked]="item === itemsList.markedItem"
+          [attr.aria-selected]="item.selected"
+          [attr.id]="item?.htmlId"
+          [attr.aria-setsize]="itemsList.filteredItems.length"
+          [attr.aria-posinset]="itemsList.filteredItems.indexOf(item) + 1 || null"
+        >
+          <ng-template #defaultOptionTemplate>
+            <span class="ng-option-label"> 
+              @if(multiple()){
+                <input
+                  type="checkbox"
+                  [checked]="item.selected"
+                  tabindex="-1"
+                  aria-hidden="true"
+                  style="pointer-events: none"
+                />
+              }
+              {{ item.label }}
+            </span>
+          </ng-template>
+          <ng-template
+            [ngTemplateOutlet]="
+              item.children
+                ? optgroupTemplate() || defaultOptionTemplate
+                : optionTemplate() || defaultOptionTemplate
+            "
+            [ngTemplateOutletContext]="{
+              item: item.value,
+              item$: item,
+              index: item.index,
+              searchTerm: searchTerm,
+            }"
+          >
+          </ng-template>
+        </div>
+      }
+      @if (showAddTag) {
+        <div
+          class="ng-option"
+          [class.ng-option-marked]="!itemsList.markedItem && !disabled()"
+          [class.ng-option-disabled]="disabled()"
+          (mouseover)="itemsList.unmarkItem()"
+          role="option"
+          [attr.aria-selected]="false"
+          [attr.aria-disabled]="disabled() || null"
+          (click)="selectTag()"
+        >
+          <ng-template #defaultTagTemplate>
+            <span
+              ><span class="ng-tag-label">{{ addTagText() || config.addTagText }}</span
+              >"{{ searchTerm }}"</span
+            >
+          </ng-template>
+          <ng-template
+            [ngTemplateOutlet]="tagTemplate() || defaultTagTemplate"
+            [ngTemplateOutletContext]="{ searchTerm: searchTerm }"
+          >
+          </ng-template>
+        </div>
+      }
+    </ng-container>
+    @if(showNoItemsFound()){
+    <div class="ng-option ng-option-disabled">{{ notFoundText() ?? config.notFoundText }}</div>
+    }
+    @if (showTypeToSearch()) {
+      <ng-template #defaultTypeToSearchTemplate>
+        <div class="ng-option ng-option-disabled">
+          {{ typeToSearchText() || config.typeToSearchText }}
         </div>
       </ng-template>
-    } @else {
-      @for (item of items; track $index) {
-        <ng-template
-          [ngTemplateOutlet]="multiLabelTemplate"
-          [ngTemplateOutletContext]="{ item: item, clear: clear }"
-        >
-        </ng-template>
-      }
+      <ng-template
+        [ngTemplateOutlet]="typeToSearchTemplate() || defaultTypeToSearchTemplate"
+      ></ng-template>
     }
-  </ng-template>
-
-  <ng-template
-    #multiLabelTemplate
-    let-item="item"
-    let-clear="clear"
-  >
-    <div class="ng-value">
-      <span class="ng-value-label">
-        <ng-template
-          [ngTemplateOutlet]="defaultTemplate"
-          [ngTemplateOutletContext]="{ item: item }"
-        >
-        </ng-template>
-      </span>
-      <span
-        (click)="clear(item)"
-        role="button"
-        tabindex="0"
-        class="ng-value-icon left"
-        >×</span
+    @if (loading() && itemsList.filteredItems.length === 0) {
+      <ng-template #defaultLoadingTextTemplate>
+        <div class="ng-option ng-option-disabled">{{ loadingText() || config.loadingText }}</div>
+      </ng-template>
+      <ng-template
+        [ngTemplateOutlet]="loadingTextTemplate() || defaultLoadingTextTemplate"
+        [ngTemplateOutletContext]="{ searchTerm: searchTerm }"
       >
-    </div>
-  </ng-template>
-</ng-select>
-
-<ng-template
-  #defaultTemplate
-  let-item="item"
-  let-searchTerm="searchTerm"
->
-  <span
-    cicaTextOverflow
-    position="right"
-    (mouseenter)="optionHover($event)"
-  >
-    @if (bindLabel()) {
-      {{ item[bindLabel()] }}
-    } @else {
-      {{ item }}
+      </ng-template>
     }
-  </span>
+  </ng-dropdown-panel>
 </ng-template>
+
+<!-- Always present aria-live region -->
+<div
+  aria-atomic="true"
+  aria-live="polite"
+  class="ng-visually-hidden"
+  role="status"
+>
+  @if (isOpen()) {
+    @if (showNoItemsFound()) {
+      {{ notFoundText() ?? config.notFoundText }}
+    } @else if (showTypeToSearch()) {
+      {{ typeToSearchText() || config.typeToSearchText }}
+    } @else if (loading() && itemsList.filteredItems.length === 0) {
+      {{ loadingText() || config.loadingText }}
+    } @else if (itemsList.markedItem) {
+      {{ itemsList.markedItem.label }}
+    }
+  }
+</div>

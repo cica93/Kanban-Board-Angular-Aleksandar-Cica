@@ -13,20 +13,19 @@
     text-align: right;
   }
 
-
-.input-prefix,
-.input-suffix {
-  align-self: stretch;
-  align-items: center;
-  box-sizing: border-box;
-  display: flex;
-  height: auto;
-  padding: 0 vars.$space-s;
-  background: colors.$light-color;
-  color: colors.$gray-color;
-  white-space: nowrap;
-  border: 2px solid colors.$gray-color;
-}
+  .input-prefix,
+  .input-suffix {
+    align-self: stretch;
+    align-items: center;
+    box-sizing: border-box;
+    display: flex;
+    height: auto;
+    padding: 0 vars.$space-s;
+    background: colors.$light-color;
+    color: colors.$gray-color;
+    white-space: nowrap;
+    border: 1px solid var(--ng-select-border, #ccc);
+  }
 
   .input-prefix {
     border-right: none;
@@ -39,6 +38,7 @@
     border-top-right-radius: vars.$space-xxs;
     border-bottom-right-radius: vars.$space-xxs;
   }
+
   .wrapper {
     display: flex;
     flex-direction: column;

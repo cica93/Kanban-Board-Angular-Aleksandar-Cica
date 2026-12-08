@@ -70,8 +70,13 @@ cica-number-input {
   display: none;
 }
 
+.eye-icon,
+.eye-off-icon {
+  cursor: pointer;
+}
+
 cica-form-field-wrapper {
- .input {
+  .input {
     display: flex;
     flex-direction: row;
     align-items: stretch;

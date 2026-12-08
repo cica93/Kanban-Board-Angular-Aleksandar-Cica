@@ -1,9 +1,9 @@
 import { Observable } from 'rxjs';
-import { SelectFilterParams } from '../select/select.component';
 import { Injector } from '@angular/core';
 import { PathKind, SchemaPath, SchemaPathRules, SchemaPathTree } from '@angular/forms/signals';
 import { ValidatorConfig } from './validator-config';
 import { RadioOption } from '../radio-group/radio-group.component';
+import { SelectFilterParams } from '../select/select.component';
 
 export type InputType = 'text' | 'number' | 'password' | 'checkbox' | 'textarea';
 export type NumberType = 'number' | 'range';
@@ -77,6 +77,7 @@ export interface SelectConfiguration<FORM extends object = object> extends BaseC
   bindLabel?: string;
   bindValue?: string;
   appendTo?: string;
+  closeOnSelect?: boolean;
   minTermLength?: number;
   maxSelectedItems?: number;
   searchOnServerSide?: boolean;

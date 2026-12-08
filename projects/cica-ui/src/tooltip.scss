@@ -26,10 +26,10 @@
     opacity 100ms ease,
     visibility 100ms ease;
 
-   &.popover {
-      color: var(--dark, colors.$dark-color);
-      background-color: var(--light, colors.$light-color);
-   } 
+  &.popover {
+    color: var(--dark, colors.$dark-color);
+    background-color: var(--light, colors.$light-color);
+  }
 }
 
 .app-tooltip::after {

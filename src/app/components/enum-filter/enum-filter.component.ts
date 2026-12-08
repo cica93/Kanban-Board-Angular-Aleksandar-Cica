@@ -15,16 +15,13 @@ interface EnumFilterModel {
 
 @Component({
   selector: 'app-enum-filter',
-  standalone: true,
   imports: [FormsModule, SelectComponent],
   template: `
     <div class="enum-filter">
       <cica-select
         [searchable]="true"
-        [maxVisibleItems]="5"
         [placeholder]="placeholder"
         [multiple]="multiple"
-        [closeOnSelect]="!multiple"
         [clearable]="false"
         [(value)]="selectedValue"
         [items]="options"

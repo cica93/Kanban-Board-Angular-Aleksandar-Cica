@@ -7,7 +7,18 @@
     "rootDir": "src",
     "declaration": true,
     "declarationMap": true,
-    "types": []
+    "types": [],
+    "paths": {
+      "@angular/core/rxjs-interop": ["node_modules/@angular/core/types/rxjs-interop.d.ts"],
+      "@angular/core/primitives/event-dispatch": [
+        "node_modules/@angular/core/types/primitives-event-dispatch.d.ts"
+      ],
+      "@angular/forms/signals": ["node_modules/@angular/forms/types/signals.d.ts"],
+      "@angular/*": ["node_modules/@angular/*"],
+      "@/domain/*": ["src/domain/*"],
+      "@service/*": ["src/app/services/*"],
+      "@components/*": ["src/app/components/*"]
+    }
   },
   "include": [
     "src/**/*.ts",

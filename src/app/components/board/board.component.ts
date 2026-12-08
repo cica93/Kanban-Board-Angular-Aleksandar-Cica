@@ -45,6 +45,7 @@ export const newTask: TaskForm = {
   taskStatus: 'TO DO',
   taskPriority: 'LOW',
   users: [],
+  taskRelated: [],
 };
 
 @Component({
@@ -200,7 +201,7 @@ export class BoardComponent {
         headerText: 'Edit task?',
         showWarningIcon: false,
       },
-    }); 
+    });
   }
 
   async createTask(): Promise<void> {

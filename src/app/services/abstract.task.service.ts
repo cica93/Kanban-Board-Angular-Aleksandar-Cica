@@ -25,6 +25,7 @@ export interface TaskForm {
   taskStatus: TaskStatus;
   taskPriority: TaskPriority;
   users: User[];
+  taskRelated: Task[];
 }
 
 export interface Task extends TaskForm {
